@@ -50,6 +50,20 @@ typedef struct {
 - 원소 수와 원소 크기의 곱 overflow
 - 할당 실패를 주입했을 때 기존 데이터 보존
 
+overflow 검사는 곱셈·덧셈을 수행하기 전에 해야 한다. overflow가 이미 일어난 작은 값으로 할당에 성공하면 실제 필요보다 작은 buffer에 쓰게 되므로, 이 검사는 최적화가 아니라 범위 안전 조건이다.
+
+```c
+if (element_size != 0 && count > SIZE_MAX / element_size) {
+    return false;
+}
+
+if (additional > SIZE_MAX - length) {
+    return false;
+}
+```
+
+배열 구조체를 값으로 복사하면 heap buffer가 아니라 `data` 포인터만 복사되어 소유자가 둘이 되고, 양쪽이 `free`하면 double free가 된다. 복사 정책을 하나 정해 문서화한다: 단순 복사 금지, 기존 소유자를 비우는 move 연산 제공, 또는 buffer까지 복제하는 clone 연산 제공.
+
 `realloc` 결과를 임시 포인터에 먼저 저장해야 하는 이유를 회고에 쓴다.
 
 ## 과제 C: Arena allocator
@@ -67,6 +81,14 @@ AST 노드를 한꺼번에 해제하기 위한 arena를 구현한다.
 - 이미 반환한 주소는 arena 전체 해제 전까지 유효하다.
 - 새 block을 추가해도 이전 주소가 바뀌지 않는다.
 - 크기 계산 overflow 시 할당을 시도하지 않는다.
+
+할당 함수 내부의 권장 순서는 다음과 같다.
+
+1. cursor를 요청한 정렬에 맞춘다.
+2. 정렬 계산 자체가 overflow하지 않았는지 확인한다.
+3. 정렬된 위치부터 `size`바이트가 현재 block에 들어가는지 확인한다.
+4. 들어가면 주소를 반환하고 cursor를 전진시킨다.
+5. 부족하면 기존 block을 이동하지 않고 새 block을 연결한다.
 
 ## 설계 제출
 

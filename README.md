@@ -42,8 +42,9 @@
 - [PROGRESS.md](PROGRESS.md): 평가 결과와 보충 학습 기록
 - [lessons/00-foundations.md](lessons/00-foundations.md): 기초 보강 모듈 안내
 - [lessons/00a-source-to-executable.md](lessons/00a-source-to-executable.md): 소스부터 실행 파일까지 단계별 추적
-- [lessons/00b-grammar-basics.md](lessons/00b-grammar-basics.md): 문법 표기부터 모호성, 우선순위, 좌재귀까지
-- [lessons/00c-c-memory-lifetimes.md](lessons/00c-c-memory-lifetimes.md): C 객체 수명, 소유권, slice와 arena
+- [lessons/00b1-grammar-basics.md](lessons/00b1-grammar-basics.md): 문법 표기, 유도, 구문 트리, 모호성
+- [lessons/00b2-operator-grammar.md](lessons/00b2-operator-grammar.md): 우선순위, 결합 방향, 좌재귀와 좌인수분해
+- [lessons/00c-c-memory-lifetimes.md](lessons/00c-c-memory-lifetimes.md): C 객체 수명, 소유권, 슬라이스와 아레나
 - [lessons/01-lexical-analysis.md](lessons/01-lexical-analysis.md): 정규언어에서 수제 렉서까지
 - [assignments/00-diagnostic.md](assignments/00-diagnostic.md): 첫 무채점 진단
 - [assignments/00-diagnostic-feedback.md](assignments/00-diagnostic-feedback.md): 문항별 진단 결과

@@ -341,4 +341,4 @@ executable
 7. AST가 있는데도 IR을 만드는 이유를 두 가지 설명하라.
 8. Assembler와 linker의 역할을 각각 한 문장으로 설명하라.
 
-다음 강의: [00B. 문법은 토큰의 구조를 어떻게 표현하는가](00b-grammar-basics.md)
+다음 강의: [00B1. 문법은 토큰의 구조를 어떻게 표현하는가](00b1-grammar-basics.md)
