@@ -45,7 +45,8 @@
 - [lessons/00b1-grammar-basics.md](lessons/00b1-grammar-basics.md): 문법 표기, 유도, 구문 트리, 모호성
 - [lessons/00b2-operator-grammar.md](lessons/00b2-operator-grammar.md): 우선순위, 결합 방향, 좌재귀와 좌인수분해
 - [lessons/00c-c-memory-lifetimes.md](lessons/00c-c-memory-lifetimes.md): C 객체 수명, 소유권, 슬라이스와 아레나
-- [lessons/01-lexical-analysis.md](lessons/01-lexical-analysis.md): 정규언어에서 수제 렉서까지
+- [lessons/01a-regular-languages.md](lessons/01a-regular-languages.md): 정규 언어, 정규식, NFA/DFA와 부분집합 구성
+- [lessons/01b-lexer-design.md](lessons/01b-lexer-design.md): 최장 일치, 오류 정책, 수제 렉서 설계
 - [assignments/00-diagnostic.md](assignments/00-diagnostic.md): 첫 무채점 진단
 - [assignments/00-diagnostic-feedback.md](assignments/00-diagnostic-feedback.md): 문항별 진단 결과
 - [assignments/00b-foundation-recheck.md](assignments/00b-foundation-recheck.md): 기초 보강 재확인
