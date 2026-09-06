@@ -265,3 +265,11 @@ source
 
 어떤 교재도 코드를 그대로 옮기는 용도로 사용하지 않는다. 읽은 내용을 현재 `Mini-C` 설계로 다시 표현하고, 구현 선택을 설명할 수 있어야 한다.
 
+### 강의 문서 작성 기준 자료
+
+이 저장소의 강의 문서(`lessons/`)를 새로 쓰거나 개정할 때는 다음 공개 강의 자료에서 해당 주제의 설명 방식을 먼저 확인하고, 예제 전개 순서, 반례, 연습 문제 구성을 참조한다. 학습자가 다른 설명을 원할 때를 위해 각 강의 끝의 "더 읽을거리"에도 관련 자료를 연결한다.
+
+- [Crafting Interpreters 온라인판](https://craftinginterpreters.com/contents.html): 구현 중심 전개와 문법-코드 대응
+- [Stanford CS143 핸드아웃](https://web.stanford.edu/class/archive/cs/cs143/cs143.1128/handouts/): 주제별 이론 정리와 연습 문제
+- [Cornell CS 4120 강의 노트](https://www.cs.cornell.edu/courses/cs4120/2023sp/notes/): 간결한 형식 이론과 반례
+
