@@ -173,13 +173,15 @@ if (a)                               if (a) {
 
 ## 5. 문법을 코드로: 좌재귀 제거
 
-**재귀 하강(recursive descent)**은 보통 비단말 기호 하나를 함수 하나로 옮긴다.
+**재귀 하강(recursive descent)**은 구문 분석기를 구현하는 가장 직접적인 방법이고, 우리가 2단계에서 사용할 방식이다. 시작 기호에서 출발해 트리의 위에서 아래로 내려가며(하강) 구조를 결정하고, 비단말 기호 하나를 함수 하나로 옮긴다.
 
 ```text
 <식>     ↔ parse_expression()
 <곱셈식> ↔ parse_multiplicative_expression()
 <원자식> ↔ parse_primary_expression()
 ```
+
+각 함수는 자기 비단말에 해당하는 토큰을 소비하고 그 부분의 추상 구문 트리를 반환한다. 문법 규칙이 서로를 참조하듯 함수들도 서로를 호출하므로(재귀), 괄호식처럼 중첩된 입력에서는 `parse_primary_expression()`이 다시 `parse_expression()`을 부르며 호출 스택의 모양이 구문 트리의 모양을 그대로 따라간다. 손으로 짜기 좋아 실제 컴파일러도 널리 쓴다. [Clang의 C/C++ 파서도 손으로 쓴 재귀 하강이다.](https://clang.llvm.org/features.html#unifiedparser)
 
 그런데 2절에서 완성한 문법의 첫 선택지는 오른쪽 맨 앞에 자기 자신이 있다.
 
