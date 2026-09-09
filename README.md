@@ -47,6 +47,19 @@
 - [lessons/00c-c-memory-lifetimes.md](lessons/00c-c-memory-lifetimes.md): C 객체 수명, 소유권, 슬라이스와 아레나
 - [lessons/01a-regular-languages.md](lessons/01a-regular-languages.md): 정규 언어, 정규식, NFA/DFA와 부분집합 구성
 - [lessons/01b-lexer-design.md](lessons/01b-lexer-design.md): 최장 일치, 오류 정책, 수제 렉서 설계
+- [lessons/02a-parsing-theory.md](lessons/02a-parsing-theory.md): nullable, FIRST/FOLLOW, LL(1)
+- [lessons/02b-bottom-up-parsing.md](lessons/02b-bottom-up-parsing.md): 이동-환원, LR(0) 항목과 SLR
+- [lessons/02c-parser-implementation.md](lessons/02c-parser-implementation.md): 재귀 하강과 Pratt, 오류 복구
+- [lessons/03a-names-and-scopes.md](lessons/03a-names-and-scopes.md): 이름 해석, 스코프 스택, 선행 참조
+- [lessons/03b-type-checking.md](lessons/03b-type-checking.md): 타입 검사, 반환 경로, 진단 설계
+- [lessons/04-tree-walk-interpreter.md](lessons/04-tree-walk-interpreter.md): 환경과 콜스택, 트리 순회 해석기
+- [lessons/05a-ir-and-cfg.md](lessons/05a-ir-and-cfg.md): 세 주소 코드, 기본 블록, CFG
+- [lessons/05b-bytecode-vm.md](lessons/05b-bytecode-vm.md): 바이트코드 설계와 스택 VM
+- [lessons/06a-codegen-basics.md](lessons/06a-codegen-basics.md): AArch64 코드 생성 기초
+- [lessons/06b-abi-and-functions.md](lessons/06b-abi-and-functions.md): AAPCS64, 스택 프레임, 함수 호출
+- [lessons/07a-dataflow-analysis.md](lessons/07a-dataflow-analysis.md): liveness와 고정점 계산
+- [lessons/07b-optimization.md](lessons/07b-optimization.md): 상수 접기·전파, 죽은 코드 제거
+- [lessons/08-testing-and-quality.md](lessons/08-testing-and-quality.md): fuzzing, 성질·메타모픽 테스트
 - [assignments/00-diagnostic.md](assignments/00-diagnostic.md): 첫 무채점 진단
 - [assignments/00-diagnostic-feedback.md](assignments/00-diagnostic-feedback.md): 문항별 진단 결과
 - [assignments/00b-foundation-recheck.md](assignments/00b-foundation-recheck.md): 기초 보강 재확인

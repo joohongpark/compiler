@@ -210,3 +210,5 @@ scan_one_token:
 - [Stanford CS143 Handout: Lexical Analysis](https://web.stanford.edu/class/archive/cs/cs143/cs143.1128/handouts/040%20Lexical%20Analysis.pdf): loop & switch와 오토마톤 기반 구현의 비교
 
 다음 과제: [03. 정규언어와 렉서 설계](../assignments/03-lexical-theory.md) — 이 두 강의의 내용을 새로운 예제로 평가한다. 그 전에 [01. C 기초 복구](../assignments/01-c-foundations.md)와 [02. 명세 검토](../assignments/02-spec-review.md)를 먼저 마친다.
+
+다음 강의: [02A. 하향식 구문 분석 이론](02a-parsing-theory.md)
