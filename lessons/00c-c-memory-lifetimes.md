@@ -319,6 +319,41 @@ arena_alloc(24) → 커서 주소를 반환하고 커서를 24만큼 전진
 
 **③ 해제 — 블록만 한 번에 버린다.** 개별 노드에 `free`를 호출하지 않는다. `arena_destroy`가 블록들을 해제하면 모든 노드가 동시에 무효가 된다.
 
+코드 구조로 옮기면 다음과 같다. 자료 구조는 블록의 연결 리스트와 커서가 전부다.
+
+```c
+typedef struct ArenaBlock {
+    struct ArenaBlock *next;   /* 다음 블록. 없으면 NULL */
+    unsigned char *buf;        /* 이 블록의 저장 공간 */
+    size_t capacity;           /* buf의 전체 크기 */
+    size_t used;               /* 커서: buf에서 이미 사용한 바이트 수 */
+} ArenaBlock;
+
+typedef struct {
+    ArenaBlock *first;         /* 해제 때 순회할 목록의 머리 */
+    ArenaBlock *current;       /* 할당이 일어나는 블록 */
+} Arena;
+```
+
+세 동작의 의사코드는 다음과 같다.
+
+```text
+arena_alloc(arena, size, align):
+    p = current.used를 align의 배수로 올린 값          # ① 정렬
+    if p + size <= current.capacity:
+        current.used = p + size                        # ① 커서 전진
+        return current.buf + p
+    else:
+        새 블록을 malloc해서 목록 끝에 연결한다         # ② 기존 블록은 그대로
+        current = 새 블록
+        다시 시도한다
+
+arena_destroy(arena):
+    first부터 next를 따라가며 각 블록의 buf와 블록을 free  # ③
+```
+
+이 의사코드가 비워 둔 자리가 [과제 C](../assignments/01-c-foundations.md)의 구현 지점이다. "align의 배수로 올린다"의 실제 계산, 그 계산과 `p + size`에서의 overflow 검사, 새 블록의 크기 정책을 직접 설계하고 invariant 테스트로 검증하게 된다.
+
 소유권 계약으로 정리하면 다음과 같다.
 
 - 아레나가 모든 블록을 소유한다.
