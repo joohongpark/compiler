@@ -2,21 +2,45 @@
 
 ## 목표
 
-컴파일러 구현에 반복해서 필요한 세 자료 구조를 C11로 직접 구현하며 포인터, 수명, 재할당, 정수 overflow 처리 능력을 확인한다.
+컴파일러 구현에 반복해서 필요한 세 자료 구조 — 문자열 슬라이스, 동적 배열, 아레나 할당기 — 를 C11로 직접 구현하며 포인터, 수명, 재할당, 정수 overflow 처리 능력을 확인한다. 개념 모델은 [00C 강의](../lessons/00c-c-memory-lifetimes.md)가 기준이다.
 
-이 과제는 시작 진단 피드백 후 난이도를 조정할 수 있다. 진단 답변 전에는 설계만 읽고, 구현은 바로 시작하지 않아도 된다.
+## 제출물과 빌드
+
+파일 구조는 다음을 기준으로 한다. 이름은 바꿔도 되지만 모듈 셋과 모듈별 테스트의 분리는 유지한다.
+
+```text
+src/slice.h      src/slice.c
+src/dynarray.h   src/dynarray.c
+src/arena.h      src/arena.c
+tests/test_runner.h            # 공용 최소 러너
+tests/test_slice.c  tests/test_dynarray.c  tests/test_arena.c
+```
+
+**Makefile 확장도 과제의 일부다.** 기존 toolchain-smoke 규칙을 본보기로 삼아, `make check`가 세 테스트 실행 파일을 엄격 경고로 빌드·실행하고, `make sanitize`가 같은 테스트를 AddressSanitizer/UndefinedBehaviorSanitizer로 실행하게 만든다.
+
+**테스트 러너의 최소 계약**: 검사 실패 시 파일·행·실패한 표현식을 출력하고, 하나라도 실패하면 프로세스가 0이 아닌 코드로 종료한다. `assert` 수준의 매크로 하나면 충분하다. 커리큘럼 0단계의 "작은 테스트 러너"가 이것이다.
+
+## 설계 계약: 별도 문서 대신 헤더 주석
+
+공개 함수마다 헤더에 네 가지를 주석으로 적는다.
+
+1. 입력과 출력
+2. 소유권: 반환값·인자의 저장 공간을 누가 해제하는가
+3. 유효 기간: 반환값이 무엇의 수명에 의존하는가
+4. 실패 조건: 무엇이 실패를 일으키고, 실패 시 기존 상태는 어떻게 되는가
+
+이 주석이 설계 제출을 갈음한다. 리뷰에서는 주석의 계약과 구현·테스트가 일치하는지를 본다.
 
 ## 공통 규칙
 
-- 공개 함수마다 입력, 출력, 소유권, 실패 조건을 주석으로 기록한다.
 - 할당 실패를 무시하지 않는다.
-- 크기 계산에서 `size_t` overflow 가능성을 검사한다.
+- 크기 계산에서 `size_t` overflow 가능성을 연산 **전에** 검사한다.
 - 테스트가 내부 구현 세부사항에 의존하지 않게 한다.
-- `make`의 엄격한 경고와 sanitizer를 모두 통과한다.
+- `make check`와 `make sanitize`를 모두 통과한다.
 
-## 과제 A: String slice
+## 과제 A: StringSlice
 
-소유하지 않는 문자열 뷰를 설계한다.
+소유하지 않는 문자열 뷰. 정의는 00C 3절과 같다.
 
 ```c
 typedef struct {
@@ -25,30 +49,49 @@ typedef struct {
 } StringSlice;
 ```
 
-다음 연산을 구현한다.
+권장 API. 이름과 형태는 바꿔도 되지만 각 계약은 유지한다.
 
-- 두 slice의 동등성 비교
-- prefix 검사
-- 안전한 sub-slice 생성
-- 64비트 정수 파싱과 overflow 보고
+```c
+StringSlice slice_from_cstr(const char *s);
+/* NUL 종료 문자열 전체를 빌리는 슬라이스. s의 수명에 의존한다 */
 
-문서에는 slice가 가리키는 메모리보다 오래 살아남으면 안 되는 이유를 예로 설명한다.
+bool slice_eq(StringSlice a, StringSlice b);
+/* 길이가 같고 모든 바이트가 같으면 true */
+
+bool slice_starts_with(StringSlice s, StringSlice prefix);
+
+bool slice_sub(StringSlice s, size_t start, size_t length, StringSlice *out);
+/* s 안의 부분 구간. 범위를 벗어나면 false를 반환하고 out은 건드리지 않는다 */
+
+bool slice_parse_i64(StringSlice s, int64_t *out);
+/* [0-9]+ 형태만 허용. 값 범위는 Mini-C INT_LITERAL과 같다(0..INT64_MAX).
+   overflow면 false. 누적 곱셈 전에 한계를 판정한다(01B 5.3절) */
+```
+
+경계 조건을 정의하고 테스트한다.
+
+- 빈 슬라이스(길이 0)끼리의 `eq`, 빈 prefix의 `starts_with` 결과
+- `slice_sub`에서 `start + length` 계산의 overflow
+- `parse_i64`의 빈 입력, 숫자가 아닌 문자, `INT64_MAX`와 그 초과
 
 ## 과제 B: 동적 배열
 
-최소한 `uint8_t` 또는 임의의 고정 크기 원소를 담는 동적 배열을 설계한다.
+고정 크기 원소를 담는 동적 배열. 제네릭(`void *` + `element_size`)으로 할지 특정 타입 전용으로 할지 정하고, 선택 이유를 헤더 주석에 적는다.
 
-- 초기화와 해제
-- 한 원소 추가
-- 여러 원소 추가
-- 용량 확장
-- 범위 검사 접근
+```c
+bool da_init(DynArray *a, size_t element_size);
+void da_destroy(DynArray *a);
 
-다음 실패를 테스트한다.
+bool da_push(DynArray *a, const void *element);
+/* 필요하면 성장한다. 실패 시 false, 기존 내용과 capacity는 보존 */
 
-- 필요한 용량 계산 overflow
-- 원소 수와 원소 크기의 곱 overflow
-- 할당 실패를 주입했을 때 기존 데이터 보존
+void *da_at(const DynArray *a, size_t index);
+/* 범위 밖이면 NULL. 반환 포인터는 다음 성장 전까지만 유효 — 이유를 주석으로 */
+
+bool da_reserve(DynArray *a, size_t min_capacity);
+```
+
+성장 정책을 정한다: 초기 capacity, 성장 배율(보통 2배), 그리고 그 선택의 이유.
 
 overflow 검사는 곱셈·덧셈을 수행하기 전에 해야 한다. overflow가 이미 일어난 작은 값으로 할당에 성공하면 실제 필요보다 작은 buffer에 쓰게 되므로, 이 검사는 최적화가 아니라 범위 안전 조건이다.
 
@@ -64,16 +107,30 @@ if (additional > SIZE_MAX - length) {
 
 배열 구조체를 값으로 복사하면 heap buffer가 아니라 `data` 포인터만 복사되어 소유자가 둘이 되고, 양쪽이 `free`하면 double free가 된다. 복사 정책을 하나 정해 문서화한다: 단순 복사 금지, 기존 소유자를 비우는 move 연산 제공, 또는 buffer까지 복제하는 clone 연산 제공.
 
+다음 실패를 테스트한다.
+
+- 필요한 용량 계산 overflow, 원소 수 × 원소 크기의 곱 overflow
+- 할당 실패 시 기존 데이터 보존 — 힌트: 할당 호출을 함수 포인터나 매크로로 감싸 테스트에서 실패를 강제로 주입한다
+
 `realloc` 결과를 임시 포인터에 먼저 저장해야 하는 이유를 회고에 쓴다.
 
 ## 과제 C: Arena allocator
 
-AST 노드를 한꺼번에 해제하기 위한 arena를 구현한다.
+구조체와 세 동작의 의사코드는 [00C 7절](../lessons/00c-c-memory-lifetimes.md)이 기준 문서다. 여기에 다시 적지 않는다. 이 과제에서 채울 것은 의사코드가 비워 둔 자리다.
 
-- 정렬을 고려한 할당
-- 새 block 추가
-- 전체 해제
-- 선택: 현재 arena의 총 예약·사용 바이트 통계
+```c
+bool arena_init(Arena *a, size_t block_size);
+void *arena_alloc(Arena *a, size_t size, size_t align);
+/* align은 2의 거듭제곱. 반환 주소는 align의 배수이고,
+   arena_destroy 전까지 유효하다. 실패 시 NULL */
+void arena_destroy(Arena *a);
+```
+
+설계할 것 세 가지.
+
+1. **정렬 계산**: 커서를 `align`의 배수로 올리는 식을 도출한다. 그 덧셈 자체가 overflow하는 경우를 먼저 판정한다.
+2. **큰 요청 정책**: `size`가 `block_size`보다 큰 요청을 어떻게 할지 정한다(그 요청 전용 블록을 만들어 연결 vs 실패 반환). 선택과 이유를 주석에 적는다.
+3. **블록 크기**: 기본 `block_size`를 정하고 이유를 적는다.
 
 다음 invariant를 정의하고 테스트한다.
 
@@ -90,16 +147,10 @@ AST 노드를 한꺼번에 해제하기 위한 arena를 구현한다.
 4. 들어가면 주소를 반환하고 cursor를 전진시킨다.
 5. 부족하면 기존 block을 이동하지 않고 새 block을 연결한다.
 
-## 설계 제출
+테스트에 반드시 포함할 것.
 
-구현 전에 다음 표를 작성한다.
-
-| 객체 | 메모리 소유자 | 유효 기간 | 이동 가능 여부 | 해제 책임 |
-|---|---|---|---|---|
-| `StringSlice` |  |  |  |  |
-| 동적 배열 buffer |  |  |  |  |
-| arena block |  |  |  |  |
-| arena가 반환한 주소 |  |  |  |  |
+- 블록 경계를 넘도록 연속 할당한 뒤, **이전에 받은 주소들에 써 둔 값이 그대로인지** 확인한다(주소 안정성).
+- `_Alignof(long double)` 수준의 큰 정렬 요청이 정렬 invariant를 만족하는지 확인한다.
 
 ## 평가 질문
 
@@ -111,9 +162,7 @@ AST 노드를 한꺼번에 해제하기 위한 arena를 구현한다.
 
 ## 통과 기준
 
-- 공개 API의 소유권 계약이 모호하지 않다.
+- 공개 API의 헤더 주석 계약(입력·출력, 소유권, 유효 기간, 실패 조건)이 모호하지 않고 구현과 일치한다.
 - 정상·경계·실패 경로 테스트가 있다.
-- 엄격한 경고 없이 빌드된다.
-- AddressSanitizer와 UndefinedBehaviorSanitizer를 통과한다.
+- `make check`가 엄격한 경고 없이 통과하고, `make sanitize`가 통과한다.
 - 평가 질문에 새 예시를 들어 설명할 수 있다.
-
