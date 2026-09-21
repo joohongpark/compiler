@@ -16,7 +16,9 @@ tests/test_runner.h            # 공용 최소 러너
 tests/test_slice.c  tests/test_dynarray.c  tests/test_arena.c
 ```
 
-**Makefile 확장도 과제의 일부다.** 기존 toolchain-smoke 규칙을 본보기로 삼아, `make check`가 세 테스트 실행 파일을 엄격 경고로 빌드·실행하고, `make sanitize`가 같은 테스트를 AddressSanitizer/UndefinedBehaviorSanitizer로 실행하게 만든다.
+이 저장소에는 이미 최소 빌드가 있다. `Makefile`은 `tests/toolchain_smoke.c`(도구 체인이 C11과 엄격 경고로 동작하는지 확인하는 스모크 테스트) 하나를 빌드해 실행하는 `make check` 목표와, 같은 것을 **sanitizer** — 실행 중의 메모리 오류(AddressSanitizer)와 미정의 동작(UndefinedBehaviorSanitizer)을 검출하도록 컴파일러가 코드에 심어 주는 검사기 — 와 함께 빌드하는 `make sanitize` 목표를 갖고 있다. 시작 전에 이 두 파일을 열어 규칙을 읽어 둔다.
+
+**Makefile 확장도 과제의 일부다.** toolchain-smoke 규칙을 본보기로 삼아, `make check`가 세 테스트 실행 파일을 엄격 경고로 빌드·실행하고, `make sanitize`가 같은 테스트를 sanitizer와 함께 실행하게 만든다.
 
 **테스트 러너의 최소 계약**: 검사 실패 시 파일·행·실패한 표현식을 출력하고, 하나라도 실패하면 프로세스가 0이 아닌 코드로 종료한다. `assert` 수준의 매크로 하나면 충분하다. 커리큘럼 0단계의 "작은 테스트 러너"가 이것이다.
 
@@ -64,8 +66,9 @@ bool slice_sub(StringSlice s, size_t start, size_t length, StringSlice *out);
 /* s 안의 부분 구간. 범위를 벗어나면 false를 반환하고 out은 건드리지 않는다 */
 
 bool slice_parse_i64(StringSlice s, int64_t *out);
-/* [0-9]+ 형태만 허용. 값 범위는 Mini-C INT_LITERAL과 같다(0..INT64_MAX).
-   overflow면 false. 누적 곱셈 전에 한계를 판정한다(01B 5.3절) */
+/* [0-9]+ 형태만 허용. 값 범위는 Mini-C INT_LITERAL과 같다(0..INT64_MAX, LANGUAGE.md 3절).
+   overflow면 false. 주의: value * 10 + digit을 계산한 "뒤에" 초과를 확인하면
+   이미 미정의 동작이 지나간 뒤다. 곱하기 "전에" 한계를 판정해야 한다 */
 ```
 
 경계 조건을 정의하고 테스트한다.
@@ -76,7 +79,7 @@ bool slice_parse_i64(StringSlice s, int64_t *out);
 
 ## 과제 B: 동적 배열
 
-고정 크기 원소를 담는 동적 배열. 제네릭(`void *` + `element_size`)으로 할지 특정 타입 전용으로 할지 정하고, 선택 이유를 헤더 주석에 적는다.
+고정 크기 원소를 담는 동적 배열. 구조체 모양은 00C 6절의 `TokenArray`(`data`, `length`, `capacity`)가 기준이다. 제네릭(`void *` + `element_size`)으로 할지 특정 타입 전용으로 할지 정하고, 선택 이유를 헤더 주석에 적는다.
 
 ```c
 bool da_init(DynArray *a, size_t element_size);
@@ -125,6 +128,8 @@ void *arena_alloc(Arena *a, size_t size, size_t align);
    arena_destroy 전까지 유효하다. 실패 시 NULL */
 void arena_destroy(Arena *a);
 ```
+
+**배경 — 정렬(alignment).** C의 모든 타입은 자기 객체가 놓일 주소에 대한 요구를 갖는다. 대개 "주소가 타입 크기의 배수여야 한다"는 형태이고, 요구값은 항상 2의 거듭제곱이며 `_Alignof(타입)`으로 얻는다(예: `_Alignof(int64_t)`는 보통 8). 잘못 정렬된 주소로 객체에 접근하는 것은 미정의 동작이다. `malloc`은 어떤 타입에도 맞는 정렬의 주소를 알아서 돌려주지만, 아레나처럼 큰 블록을 손으로 잘라 나눠 줄 때는 이 요구를 직접 맞춰야 한다. `arena_alloc`에 `align` 인자가 있는 이유다.
 
 설계할 것 세 가지.
 
