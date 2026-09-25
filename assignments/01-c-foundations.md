@@ -22,7 +22,7 @@ tests/test_slice.c  tests/test_dynarray.c  tests/test_arena.c
 
 - Makefile: slice용 `make check`/`make sanitize` 규칙이 이미 있다. 과제 B·C를 시작할 때 그 규칙을 복사해 대상만 바꾼다.
 - 테스트 러너: `tests/test_runner.h` 참고 구현을 그대로 사용한다. 계약은 "실패 시 파일·행·표현식 출력, 실패가 있으면 0이 아닌 종료 코드"이며, 커리큘럼 0단계의 "작은 테스트 러너"가 이것이다.
-- 테스트: **어떤 경우를 검사할지 고르는 것**이 과제이고, 케이스 목록이 정해지면 몸통 코드는 기계적이다.
+- 테스트: 모듈마다 테스트 스위트(`tests/test_slice.c` 등)가 제공된다. 처음에는 실패하는 상태이며, **전부 통과시키는 것이 구현의 완료 기준**이다. 스위트의 각 테스트는 아래 계약 문장 하나에 대응하므로, 테스트가 왜 실패하는지는 항상 계약에서 읽을 수 있다.
 
 ## 설계 계약: 별도 문서 대신 헤더 주석
 
@@ -55,31 +55,42 @@ typedef struct {
 } StringSlice;
 ```
 
-권장 API. 이름과 형태는 바꿔도 되지만 각 계약은 유지한다.
+API와 계약. 이름은 이 그대로 쓴다(제공 테스트가 이 이름을 호출한다). 아래 문장 하나하나가 테스트 하나에 대응한다.
 
 ```c
 StringSlice slice_from_cstr(const char *s);
-/* NUL 종료 문자열 전체를 빌리는 슬라이스. s의 수명에 의존한다 */
+/* NUL 종료 문자열 s 전체를 빌리는 슬라이스를 만든다.
+   data는 s 자신이고 length는 strlen(s)다. 빈 문자열이면 length 0.
+   반환 슬라이스는 s의 수명에 의존한다 — s가 사라지면 함께 무효 */
 
 bool slice_eq(StringSlice a, StringSlice b);
-/* 길이가 같고 모든 바이트가 같으면 true */
+/* 길이가 같고 모든 바이트가 같을 때만 true.
+   길이가 다르면 한쪽이 다른 쪽의 접두사여도 false.
+   둘 다 길이 0이면 data 포인터가 달라도 true */
 
 bool slice_starts_with(StringSlice s, StringSlice prefix);
+/* s의 처음 prefix.length 바이트가 prefix와 같으면 true.
+   prefix가 s보다 길면 false. 빈 prefix는 어떤 s에 대해서도 true(빈 s 포함).
+   s와 prefix가 같으면 true */
 
 bool slice_sub(StringSlice s, size_t start, size_t length, StringSlice *out);
-/* s 안의 부분 구간. 범위를 벗어나면 false를 반환하고 out은 건드리지 않는다 */
+/* s의 [start, start+length) 구간을 out에 쓰고 true.
+   start + length가 s.length를 넘으면 false — 이때 out은 건드리지 않는다.
+   start == s.length, length == 0은 유효한 빈 구간(true).
+   start + length의 덧셈이 size_t에서 감기는 경우도 false로 판정해야 한다 */
 
 bool slice_parse_i64(StringSlice s, int64_t *out);
-/* [0-9]+ 형태만 허용. 값 범위는 Mini-C INT_LITERAL과 같다(0..INT64_MAX, LANGUAGE.md 3절).
-   overflow면 false. 주의: value * 10 + digit을 계산한 "뒤에" 초과를 확인하면
-   이미 미정의 동작이 지나간 뒤다. 곱하기 "전에" 한계를 판정해야 한다 */
+/* 십진 숫자 [0-9]만으로 이루어진 길이 1 이상의 슬라이스를 int64_t로 변환한다.
+   허용: "0", "42", "007"(선행 0 허용, 값은 7), "9223372036854775807"(INT64_MAX).
+   거부(false): 빈 슬라이스, 부호("-5", "+5" — Mini-C에서 부호는 리터럴이 아니라
+   단항 연산자다), 숫자가 아닌 문자가 하나라도 있는 경우("12a", " 12"),
+   INT64_MAX를 넘는 값("9223372036854775808", 20자리 수).
+   실패 시 out은 건드리지 않는다.
+   구현 주의: value * 10 + digit을 계산한 "뒤에" 초과를 확인하면 이미 미정의
+   동작이 지나간 뒤다. 곱하기 "전에" 한계를 판정해야 한다 */
 ```
 
-경계 조건을 정의하고 테스트한다.
-
-- 빈 슬라이스(길이 0)끼리의 `eq`, 빈 prefix의 `starts_with` 결과
-- `slice_sub`에서 `start + length` 계산의 overflow
-- `parse_i64`의 빈 입력, 숫자가 아닌 문자, `INT64_MAX`와 그 초과
+`slice_from_cstr`처럼 수명이 걸린 함수에는 헤더 주석에 유효 기간을 쓴다. `slice_eq`처럼 값만 읽는 함수는 한 줄이면 된다.
 
 ## 과제 B: 동적 배열
 
