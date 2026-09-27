@@ -4,7 +4,8 @@ CPPFLAGS :=
 COMMON_CFLAGS := -std=c11 -Wall -Wextra -Wpedantic -Werror \
 	-Wconversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes
 DEBUG_CFLAGS := -O0 -g3
-SANITIZER_FLAGS := -fsanitize=address,undefined -fno-omit-frame-pointer
+SANITIZER_FLAGS := -fsanitize=address,undefined -fno-sanitize-recover=all \
+	-fno-omit-frame-pointer
 
 BUILD_DIR := build
 SMOKE_BIN := $(BUILD_DIR)/toolchain-smoke

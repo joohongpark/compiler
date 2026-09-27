@@ -28,7 +28,7 @@
 ## 이 저장소의 구조
 
 - `COMMON_CFLAGS`: C11 + 엄격 경고 + `-Werror`. 모든 빌드가 공유한다.
-- `SANITIZER_FLAGS`: `-fsanitize=address,undefined`. `sanitize` 목표만 추가한다.
+- `SANITIZER_FLAGS`: `-fsanitize=address,undefined`에 `-fno-sanitize-recover=all`을 더한다. UBSan은 기본적으로 오류를 출력만 하고 계속 실행하므로, 이 옵션이 없으면 미정의 동작이 검출되어도 "all tests passed"가 찍힐 수 있다. 이 옵션이 있으면 첫 검출에서 프로세스가 0이 아닌 코드로 종료해 `make sanitize`가 실패한다. `sanitize` 목표만 추가한다.
 - 모듈마다 실행 파일이 둘이다: 일반 빌드(`build/test-slice`)와 sanitizer 빌드(`build/test-slice-sanitized`). 같은 소스를 다른 플래그로 두 번 컴파일한다.
 - `check`는 일반 빌드들을, `sanitize`는 sanitizer 빌드들을 재료로 갖고, 명령에서 그 실행 파일들을 차례로 실행한다. 어느 하나가 0이 아닌 코드로 끝나면 make가 거기서 멈춘다.
 
