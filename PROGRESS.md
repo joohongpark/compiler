@@ -3,7 +3,7 @@
 ## 현재 상태
 
 - 현재 단계: 0단계 — 진단과 도구 준비
-- 현재 과제: `assignments/01-c-foundations.md` 과제 A(StringSlice) — 첫 제출 리뷰 완료(2026-09-26), 지적 사항 수정 중
+- 현재 과제: `assignments/01-c-foundations.md` 과제 A(StringSlice) 구현 통과(2026-09-28, 제공 테스트 24개·sanitizer 통과). 평가 질문 1번 답변 대기. 과제 B 준비물 제공 완료
 - 다음 관문: C 자료 구조 구현과 sanitizer 검증 — 0단계 통과 증거 완성
 - 목표 난이도: 학부 3--4학년 수준
 - 진단 판정: 기초 보강 트랙, 목표 난이도는 유지
@@ -21,7 +21,9 @@
 - 시작 진단 제출·평가 완료
 - 기초 강의(00a·00b1·00b2·00c) 이해 점검과 기초 보강 재확인 통과 (2026-09-20)
 - 과제 A 첫 제출 리뷰(2026-09-26): 헤더 자립 실패, `slice_eq` 길이 미비교, `slice_starts_with` 조건 반대, `slice_sub` size_t 감김 미검사, `slice_parse_i64` 부호 있는 overflow(UBSan 검출). 제공 스위트 24개 중 6개 실패
-- 남은 항목: 과제 A 수정·평가 질문 → 과제 B(동적 배열) → 과제 C(아레나)
+- 과제 A 재제출 통과(2026-09-28). `make sanitize`가 UBSan 검출을 실패로 보고하도록 Makefile 수정
+- 과제 B 제공물: 계약 문장 확정, `src/dynarray.h` 뼈대, `src/dynarray.c` 스텁, `tests/test_dynarray.c` 15개(실패 상태), Makefile 규칙
+- 남은 항목: 과제 A 평가 질문 1번 → 과제 B 구현·평가 질문 2·3번 → 과제 C(아레나)·평가 질문 4·5번
 
 ## 평가 기준
 

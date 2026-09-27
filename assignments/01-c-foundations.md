@@ -94,22 +94,61 @@ bool slice_parse_i64(StringSlice s, int64_t *out);
 
 ## 과제 B: 동적 배열
 
-고정 크기 원소를 담는 동적 배열. 구조체 모양은 00C 6절의 `TokenArray`(`data`, `length`, `capacity`)가 기준이다. 제네릭(`void *` + `element_size`)으로 할지 특정 타입 전용으로 할지 정하고, 선택 이유를 헤더 주석에 적는다.
+고정 크기 원소를 담는 동적 배열. 구조체 모양은 00C 6절의 `TokenArray`(`data`, `length`, `capacity`)에 `element_size`를 더한 것이다. 제공 테스트가 `length`와 `capacity`를 직접 읽으므로 필드 이름은 바꾸지 않는다.
+
+```c
+typedef struct {
+    void *data;
+    size_t length;        /* 사용 중인 원소 수 */
+    size_t capacity;      /* 할당된 칸 수 */
+    size_t element_size;  /* 원소 하나의 바이트 수 */
+} DynArray;
+```
+
+이 배열은 제네릭(`void *` + `element_size`)이다. 이것은 Mini-C 프로젝트의 결정이며, 특정 타입 전용 배열과 비교해 무엇을 얻고 잃는지를 헤더 주석에 적는다.
+
+**할당 훅.** 모듈의 모든 할당과 재할당은 하나의 함수 포인터를 통해 나간다. 제공 테스트는 이 훅으로 할당 실패를 주입하고 할당 횟수를 센다.
+
+```c
+typedef void *(*DaReallocFn)(void *ptr, size_t new_size);
+void da_set_realloc(DaReallocFn fn);
+/* 이후 da_* 함수의 모든 할당·재할당은 fn을 통한다. fn은 realloc과 같은 계약을
+   따른다(성공 시 새 포인터, 실패 시 NULL이고 기존 할당은 유효).
+   NULL을 넘기면 기본값 realloc으로 돌아간다. da_destroy는 free를 호출하므로
+   fn이 돌려주는 메모리는 free로 해제할 수 있어야 한다 */
+```
+
+API와 계약. 이름은 이 그대로 쓴다. 아래 문장 하나하나가 테스트 하나에 대응한다.
 
 ```c
 bool da_init(DynArray *a, size_t element_size);
+/* element_size가 0이면 false. 성공 시 length 0, capacity 0, data NULL이며
+   할당은 하지 않는다 — 첫 push 또는 reserve에서 처음 할당한다(프로젝트 결정) */
+
 void da_destroy(DynArray *a);
+/* data를 해제하고 필드를 init 직후 상태(NULL, 0, 0)로 되돌린다.
+   같은 배열에 두 번 호출해도 안전하다 */
 
 bool da_push(DynArray *a, const void *element);
-/* 필요하면 성장한다. 실패 시 false, 기존 내용과 capacity는 보존 */
+/* element가 가리키는 element_size바이트를 끝에 복사하고 length를 1 늘린다.
+   복사이므로 push 뒤에 원본을 바꿔도 배열 안의 값은 바뀌지 않는다.
+   항상 length <= capacity를 유지한다. 필요하면 성장한다.
+   성장은 기하급수적이어야 한다: 원소 1000개를 push하는 동안 할당 훅 호출이
+   40회를 넘지 않는다. 배율과 첫 capacity는 학습자가 정하고 이유를 주석에 적는다.
+   실패(할당 실패 또는 크기 계산 overflow) 시 false이고 length, capacity,
+   기존 내용은 모두 보존된다 */
 
 void *da_at(const DynArray *a, size_t index);
-/* 범위 밖이면 NULL. 반환 포인터는 다음 성장 전까지만 유효 — 이유를 주석으로 */
+/* index < length면 그 원소의 주소, 아니면 NULL(빈 배열은 항상 NULL).
+   반환 포인터는 다음 da_push 또는 da_reserve 전까지만 유효하다 — 그 이유를
+   00C 6절의 용어로 주석에 적는다 */
 
 bool da_reserve(DynArray *a, size_t min_capacity);
+/* capacity >= min_capacity를 보장한다. length는 바꾸지 않는다.
+   이미 충분하면 아무것도 하지 않고 true — 훅을 부르지 않고 data도 그대로.
+   min_capacity * element_size가 size_t에서 넘치면 훅을 부르지 않고 false.
+   할당 실패 시 false이고 length, capacity, 기존 내용은 보존된다 */
 ```
-
-성장 정책을 정한다: 초기 capacity, 성장 배율(보통 2배), 그리고 그 선택의 이유.
 
 overflow 검사는 곱셈·덧셈을 수행하기 전에 해야 한다. overflow가 이미 일어난 작은 값으로 할당에 성공하면 실제 필요보다 작은 buffer에 쓰게 되므로, 이 검사는 최적화가 아니라 범위 안전 조건이다.
 
@@ -123,14 +162,11 @@ if (additional > SIZE_MAX - length) {
 }
 ```
 
-배열 구조체를 값으로 복사하면 heap buffer가 아니라 `data` 포인터만 복사되어 소유자가 둘이 되고, 양쪽이 `free`하면 double free가 된다. 복사 정책을 하나 정해 문서화한다: 단순 복사 금지, 기존 소유자를 비우는 move 연산 제공, 또는 buffer까지 복제하는 clone 연산 제공.
-
-다음 실패를 테스트한다.
-
-- 필요한 용량 계산 overflow, 원소 수 × 원소 크기의 곱 overflow
-- 할당 실패 시 기존 데이터 보존 — 힌트: 할당 호출을 함수 포인터나 매크로로 감싸 테스트에서 실패를 강제로 주입한다
+배열 구조체를 값으로 복사하면 heap buffer가 아니라 `data` 포인터만 복사되어 소유자가 둘이 되고, 양쪽이 `free`하면 double free가 된다. 복사 정책을 하나 정해 헤더 주석에 문서화한다: 단순 복사 금지, 기존 소유자를 비우는 move 연산 제공, 또는 buffer까지 복제하는 clone 연산 제공. 이 정책은 테스트하지 않고 리뷰에서 본다.
 
 `realloc` 결과를 임시 포인터에 먼저 저장해야 하는 이유를 회고에 쓴다.
+
+제공물: `src/dynarray.h`(구조체와 원형), `src/dynarray.c`(빈 스텁), `tests/test_dynarray.c`, Makefile 규칙. 스텁은 컴파일되지만 모든 테스트가 실패한다.
 
 ## 과제 C: Arena allocator
 
