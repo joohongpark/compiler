@@ -5,8 +5,11 @@
 #include <stddef.h>
 
 /* 고정 크기 원소의 동적 배열. data가 가리키는 heap buffer를 소유한다.
-   [학습자] 제네릭(void* + element_size)을 택한 대가와 이득, 복사 정책(값 복사 금지 /
-   move / clone 중 하나)을 여기에 적는다. */
+   제네릭 타입의 버퍼를 소유함으로 어떤 타입과 사이즈의 원소를 받아 배열로 저장할 수 있지만, 타입을 검사하지는 않아 직접 올바른 타입으로 캐스팅해야 한다.
+   DynArray 내부 힙 버퍼는 재할당이 발생할 수 있으며, DynArray 타입을 그대로 복제하고 각각 해제하면 double free가 발생할 수 있으므로
+   DynArray 타입의 값을 직접 복사하지 않는다.
+   (내부 data만 직접 memcpy 같은거로 복사할거면 해도 됨)
+   */
 typedef struct {
     void *data;
     size_t length;        /* 사용 중인 원소 수 */
@@ -26,11 +29,16 @@ bool da_init(DynArray *a, size_t element_size);
 void da_destroy(DynArray *a);
 
 /* element_size바이트를 끝에 복사한다. 실패 시 false, length·capacity·내용 보존.
-   [학습자] 첫 capacity와 성장 배율, 그 이유를 적는다. */
+   배열의 크기가 얼마가 될지 모르므로 첫 capacity는 1로 두고, 두 배씩 늘린다.
+   두 배로 늘리면 push n번의 총 복사 수가 n 미만이라 한 번당 평균 비용이 상수다.
+   상수 칸씩 늘리면 총 복사 수가 n²에 비례한다.
+   두 배로 늘리면 push n번의 총 복사 수가 n 미만이라 한 번당 평균 비용이 상수다. 상수 칸씩 늘리면 총 복사 수가 n²에 비례한다.
+   */
 bool da_push(DynArray *a, const void *element);
 
 /* index < length면 원소 주소, 아니면 NULL. 다음 da_push/da_reserve 전까지만 유효.
-   [학습자] 왜 그 뒤에는 무효인지 00C 6절의 용어로 적는다. */
+   da_push/da_reserve를 수행하면 조건에 따라 이전 할당의 수명을 끝낼 수 있기 때문이다.
+   */
 void *da_at(const DynArray *a, size_t index);
 
 /* capacity >= min_capacity를 보장한다. 이미 충분하면 훅을 부르지 않는다.
