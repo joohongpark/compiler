@@ -14,8 +14,10 @@ typedef struct ArenaBlock {
 
 /* 주소가 안정적인 일괄 소유 할당기. 돌려준 모든 주소는 블록 안을 빌린 것이고,
    arena_destroy 한 번으로 전부 무효가 된다. 개별 해제는 없다.
-   [학습자] 큰 요청 정책(전용 블록 vs 실패)과 그 이유, 전용 블록 뒤 current의 위치,
-   block_size 기본값과 그 이유를 여기에 적는다. */
+   size + align - 1 > block_size인 요청은 블록을 만들지 않는다.
+   왜냐하면, align을 반영하고 size 크기를 할당하면 ArenaBlock에 할당된 block_size의 메모리 길이를 넘어가기 때문이다.
+   block_size의 기본값은 8192 byte (40바이트 노드 약 200개)
+   */
 typedef struct {
     ArenaBlock *first;         /* 해제 때 순회할 목록의 머리 */
     ArenaBlock *current;       /* 할당이 일어나는 블록 */
@@ -34,7 +36,9 @@ bool arena_init(Arena *a, size_t block_size);
 /* size바이트를 align(2의 거듭제곱, 64까지)의 배수 주소에 할당한다. 실패 시 NULL.
    size 0, size > SIZE_MAX / 2, 잘못된 align, 크기 계산 overflow는 훅을 부르지 않고 NULL.
    반환 주소와 내용은 arena_destroy 전까지 다른 arena_alloc에 영향받지 않는다.
-   [학습자] 주소를 align의 배수로 올리는 식과 그 overflow 판정을 여기에 적는다. */
+   만약 현재 ArenaBlock의 buf 위치가 align과 어긋나면 buf % align > 0 이 되고,
+   buf 에 align - (buf % align) 바이트 만큼 채운다.
+   */
 void *arena_alloc(Arena *a, size_t size, size_t align);
 
 /* 모든 블록을 해제한다(해제 횟수 == 할당 횟수). first, current를 NULL로 되돌리고
