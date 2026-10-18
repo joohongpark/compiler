@@ -1,0 +1,45 @@
+/* 제공물. 노드 종류가 늘면 dump_node에 갈래를 추가하는 것은 학습자 몫이다. */
+#include <inttypes.h>
+
+#include "dump.h"
+#include "lexer.h"
+
+void dump_tokens(const DynArray *tokens, FILE *out) {
+    for (size_t i = 0; i < tokens->length; i++) {
+        const Token *t = da_at(tokens, i);
+        fprintf(out, "%zu:%zu\t%-12s\t\"%.*s\"\n", t->pos.line, t->pos.column,
+                token_kind_name(t->kind), (int)t->text.length, t->text.data);
+    }
+}
+
+static void indent(int depth, FILE *out) {
+    for (int i = 0; i < depth; i++) {
+        fputs("  ", out);
+    }
+}
+
+static void dump_node(const Node *n, int depth, FILE *out) {
+    indent(depth, out);
+    if (n == NULL) {
+        fputs("(null)\n", out);
+        return;
+    }
+    switch (n->kind) {
+    case NODE_FUNCTION:
+        fprintf(out, "Function %.*s\n", (int)n->as.function.name.length, n->as.function.name.data);
+        dump_node(n->as.function.body, depth + 1, out);
+        return;
+    case NODE_RETURN:
+        fputs("Return\n", out);
+        dump_node(n->as.return_stmt.value, depth + 1, out);
+        return;
+    case NODE_INT_LITERAL:
+        fprintf(out, "IntLiteral %" PRId64 "\n", n->as.int_literal.value);
+        return;
+    }
+    fputs("(unknown node)\n", out);
+}
+
+void dump_ast(const Node *node, FILE *out) {
+    dump_node(node, 0, out);
+}

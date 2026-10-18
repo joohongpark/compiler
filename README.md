@@ -102,6 +102,7 @@
 - [assignments/01-c-foundations.md](assignments/01-c-foundations.md): C 기초 복구 실습
 - [assignments/02-spec-review.md](assignments/02-spec-review.md): 문법·의미 규칙 검토 과제. 문항별로 1부 단원에 배치
 - [assignments/03-lexical-theory.md](assignments/03-lexical-theory.md): 렉서 이론·설계 평가. 4단원 형식화
+- [units/01-return-2.md](units/01-return-2.md): 1단원. `return 2;`를 실행 파일로
 - [docs/decisions/0001-toolchain-and-native-target.md](docs/decisions/0001-toolchain-and-native-target.md): 도구 체인과 AArch64 백엔드 결정
 
 ## 구현 대상

@@ -1,0 +1,95 @@
+#!/bin/bash
+# 제공물. 골든 테스트 하네스.
+#
+# 사용법: tests/golden.sh <minic 실행 파일> <단원 디렉터리>...
+#
+# 각 단원 디렉터리의 구조:
+#   valid/NAME.mc       올바른 프로그램. minic으로 컴파일해 실행한 종료 코드를
+#                       정답과 비교한다. 정답은 NAME.exit 파일이 있으면 그 값,
+#                       없으면 같은 파일을 clang으로 C로 컴파일해 실행한 종료 코드.
+#   invalid/NAME.mc     거부되어야 하는 프로그램.
+#   invalid/NAME.expect 한 줄: "<단계> <줄>:<열>". 예: "parse 1:23"
+#                       minic이 종료 코드 1로 끝나고, 표준 오류에
+#                       ":<줄>:<열>: error[<단계>]"가 있어야 통과한다.
+set -u
+shopt -s nullglob
+
+if [ $# -lt 2 ]; then
+    echo "usage: $0 <minic> <unit-dir>..." >&2
+    exit 2
+fi
+MINIC=$1
+shift
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+pass=0
+fail=0
+
+report_fail() {
+    echo "FAIL $1: $2"
+    if [ -s "$tmp/err" ]; then
+        sed 's/^/    | /' "$tmp/err"
+    fi
+    fail=$((fail + 1))
+}
+
+for dir in "$@"; do
+    dir=${dir%/}
+    for src in "$dir"/valid/*.mc; do
+        if [ -f "${src%.mc}.exit" ]; then
+            expected=$(tr -d '[:space:]' < "${src%.mc}.exit")
+        else
+            if ! cc -x c -w -include stdbool.h "$src" -o "$tmp/ref" 2> "$tmp/err"; then
+                report_fail "$src" "clang could not compile the reference"
+                continue
+            fi
+            "$tmp/ref"
+            expected=$?
+        fi
+        : > "$tmp/err"
+        "$MINIC" "$src" -o "$tmp/out.s" 2> "$tmp/err"
+        status=$?
+        if [ $status -ne 0 ]; then
+            report_fail "$src" "minic exited with $status (expected 0)"
+            continue
+        fi
+        if ! cc "$tmp/out.s" -o "$tmp/prog" 2> "$tmp/err"; then
+            report_fail "$src" "assembler or linker rejected the output"
+            continue
+        fi
+        "$tmp/prog"
+        actual=$?
+        if [ "$actual" != "$expected" ]; then
+            : > "$tmp/err"
+            report_fail "$src" "exit code $actual, expected $expected"
+            continue
+        fi
+        pass=$((pass + 1))
+    done
+
+    for src in "$dir"/invalid/*.mc; do
+        expect_file="${src%.mc}.expect"
+        if [ ! -f "$expect_file" ]; then
+            : > "$tmp/err"
+            report_fail "$src" "missing ${expect_file##*/}"
+            continue
+        fi
+        read -r stage pos < "$expect_file"
+        : > "$tmp/err"
+        "$MINIC" "$src" -o "$tmp/out.s" 2> "$tmp/err"
+        status=$?
+        if [ $status -ne 1 ]; then
+            report_fail "$src" "minic exited with $status (expected 1; 128 or more means a crash)"
+            continue
+        fi
+        if ! grep -qF ":$pos: error[$stage]" "$tmp/err"; then
+            report_fail "$src" "expected a diagnostic at $pos from stage '$stage'"
+            continue
+        fi
+        pass=$((pass + 1))
+    done
+done
+
+echo "golden: $pass passed, $fail failed"
+[ $fail -eq 0 ]
