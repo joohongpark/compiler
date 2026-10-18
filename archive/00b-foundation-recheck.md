@@ -4,10 +4,10 @@
 
 다음 강의를 순서대로 읽은 뒤 답한다.
 
-1. `lessons/00a-source-to-executable.md`
-2. `lessons/00b1-grammar-basics.md`
-3. `lessons/00b2-operator-grammar.md`
-4. `lessons/00c-c-memory-lifetimes.md`
+1. `reference/source-to-executable.md`
+2. `reference/grammar-basics.md`
+3. `reference/operator-grammar.md`
+4. `reference/c-memory-lifetimes.md`
 
 강의 문서를 참고해도 되지만 문장을 그대로 복사하지 말고 다른 예와 자신의 이유를 사용한다. 한 번에 모두 풀지 않고 강의 하나를 마칠 때 관련 문제만 풀어도 된다.
 

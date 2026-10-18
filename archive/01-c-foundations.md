@@ -1,8 +1,8 @@
-# 01. C 기초 복구와 메모리 소유권
+# C 기초 복구와 메모리 소유권
 
 ## 목표
 
-컴파일러 구현에 반복해서 필요한 세 자료 구조 — 문자열 슬라이스, 동적 배열, 아레나 할당기 — 를 C11로 직접 구현하며 포인터, 수명, 재할당, 정수 overflow 처리 능력을 확인한다. 개념 모델은 [00C 강의](../lessons/00c-c-memory-lifetimes.md)가 기준이다.
+컴파일러 구현에 반복해서 필요한 세 자료 구조 — 문자열 슬라이스, 동적 배열, 아레나 할당기 — 를 C11로 직접 구현하며 포인터, 수명, 재할당, 정수 overflow 처리 능력을 확인한다. 개념 모델은 [「C 수명과 소유권」 강의](../reference/c-memory-lifetimes.md)가 기준이다.
 
 ## 제출물과 빌드
 
@@ -46,7 +46,7 @@ tests/test_slice.c  tests/test_dynarray.c  tests/test_arena.c
 
 ## 과제 A: StringSlice
 
-소유하지 않는 문자열 뷰. 정의는 00C 3절과 같다.
+소유하지 않는 문자열 뷰. 정의는 「C 수명과 소유권」 3절과 같다.
 
 ```c
 typedef struct {
@@ -94,7 +94,7 @@ bool slice_parse_i64(StringSlice s, int64_t *out);
 
 ## 과제 B: 동적 배열
 
-고정 크기 원소를 담는 동적 배열. 구조체 모양은 00C 6절의 `TokenArray`(`data`, `length`, `capacity`)에 `element_size`를 더한 것이다. 제공 테스트가 `length`와 `capacity`를 직접 읽으므로 필드 이름은 바꾸지 않는다.
+고정 크기 원소를 담는 동적 배열. 구조체 모양은 「C 수명과 소유권」 6절의 `TokenArray`(`data`, `length`, `capacity`)에 `element_size`를 더한 것이다. 제공 테스트가 `length`와 `capacity`를 직접 읽으므로 필드 이름은 바꾸지 않는다.
 
 ```c
 typedef struct {
@@ -141,7 +141,7 @@ bool da_push(DynArray *a, const void *element);
 void *da_at(const DynArray *a, size_t index);
 /* index < length면 그 원소의 주소, 아니면 NULL(빈 배열은 항상 NULL).
    반환 포인터는 다음 da_push 또는 da_reserve 전까지만 유효하다 — 그 이유를
-   00C 6절의 용어로 주석에 적는다 */
+   「C 수명과 소유권」 6절의 용어로 주석에 적는다 */
 
 bool da_reserve(DynArray *a, size_t min_capacity);
 /* capacity >= min_capacity를 보장한다. length는 바꾸지 않는다.
@@ -170,7 +170,7 @@ if (additional > SIZE_MAX - length) {
 
 ## 과제 C: Arena allocator
 
-구조체와 세 동작의 의사코드는 [00C 7절](../lessons/00c-c-memory-lifetimes.md)이 기준 문서다. 여기에 다시 적지 않는다. 이 과제에서 채울 것은 의사코드가 비워 둔 자리다. 구조체는 00C 7절의 `ArenaBlock`과 `Arena`에 `block_size` 필드를 더한 것이며, 제공 헤더에 고정되어 있다(destroy 뒤 다시 쓸 수 있도록 블록 크기를 기억해야 한다).
+구조체와 세 동작의 의사코드는 [「C 수명과 소유권」 7절](../reference/c-memory-lifetimes.md)이 기준 문서다. 여기에 다시 적지 않는다. 이 과제에서 채울 것은 의사코드가 비워 둔 자리다. 구조체는 「C 수명과 소유권」 7절의 `ArenaBlock`과 `Arena`에 `block_size` 필드를 더한 것이며, 제공 헤더에 고정되어 있다(destroy 뒤 다시 쓸 수 있도록 블록 크기를 기억해야 한다).
 
 **배경 — 정렬(alignment).** C의 모든 타입은 자기 객체가 놓일 주소에 대한 요구를 갖는다. 대개 "주소가 타입 크기의 배수여야 한다"는 형태이고, 요구값은 항상 2의 거듭제곱이며 `_Alignof(타입)`으로 얻는다(예: `_Alignof(int64_t)`는 보통 8). 잘못 정렬된 주소로 객체에 접근하는 것은 미정의 동작이다. `malloc`은 어떤 타입에도 맞는 정렬의 주소를 알아서 돌려주지만, 아레나처럼 큰 블록을 손으로 잘라 나눠 줄 때는 이 요구를 직접 맞춰야 한다. `arena_alloc`에 `align` 인자가 있는 이유다. 주의할 점이 하나 있다. `malloc`이 보장하는 정렬은 `_Alignof(max_align_t)`(이 환경에서 16)까지다. 그보다 큰 `align`은 블록 시작 주소 자체가 그 배수가 아닐 수 있으므로, 커서 **오프셋**이 아니라 **주소**를 정렬해야 한다.
 

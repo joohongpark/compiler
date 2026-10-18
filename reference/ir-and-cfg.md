@@ -1,6 +1,8 @@
-# 05A. 선형 IR과 제어 흐름 그래프
+# 선형 IR과 제어 흐름 그래프
 
-[00A](00a-source-to-executable.md) 5절에서는 컴파일 경로를 훑으며 중간 표현을 개요로만 보았고, [4단계](04-tree-walk-interpreter.md)에서는 typed AST를 직접 실행하는 트리 순회 해석기로 Mini-C의 실행 의미를 확정했다. 이번 강의는 그 typed AST를 분석과 코드 생성에 알맞은 새 표현으로 바꾸는 첫 단계다.
+> **개편 전 문서.** 예전 순서(렉서, 파서, 의미 분석을 단계별로 끝까지 배우는 순서)로 쓰여서, 본문의 "N단계"와 "다음 강의"는 지금 단원 순서와 맞지 않는다. 8단원에서 지금 순서에 맞게 다시 쓴다. 그 전에는 단원 문서가 가리킬 때만 연다.
+
+[「소스에서 실행 파일까지」](source-to-executable.md) 5절에서는 컴파일 경로를 훑으며 중간 표현을 개요로만 보았고, [4단계](tree-walk-interpreter.md)에서는 typed AST를 직접 실행하는 트리 순회 해석기로 Mini-C의 실행 의미를 확정했다. 이번 강의는 그 typed AST를 분석과 코드 생성에 알맞은 새 표현으로 바꾸는 첫 단계다.
 
 이 강의가 다루는 내용의 지도는 다음과 같다.
 
@@ -171,7 +173,7 @@ ret t4                   ; 값과 함께 반환
 ret                      ; void 반환
 ```
 
-인자를 `call` 명령의 피연산자 목록으로 그대로 두는 것은 이 프로젝트의 설계 결정이다. 인자를 스택에 쌓을지 레지스터에 실을지는 대상마다 다른 문제이므로, 그 결정은 바이트코드 백엔드(05B)와 네이티브 백엔드(6단계)에 미룬다. 대비되는 선택으로, [CS143의 Decaf IR은 `PushParam`, `LCall`, `PopParams` 명령으로 스택 인자 전달 규약을 IR 수준에 이미 새겨 넣는다.](https://web.stanford.edu/class/archive/cs/cs143/cs143.1128/handouts/240%20TAC%20Examples.pdf) 어느 쪽이든 가능하지만, 규약을 늦게 정할수록 IR이 여러 백엔드에 중립적으로 남는다.
+인자를 `call` 명령의 피연산자 목록으로 그대로 두는 것은 이 프로젝트의 설계 결정이다. 인자를 스택에 쌓을지 레지스터에 실을지는 대상마다 다른 문제이므로, 그 결정은 바이트코드 백엔드(「바이트코드 VM」)와 네이티브 백엔드(6단계)에 미룬다. 대비되는 선택으로, [CS143의 Decaf IR은 `PushParam`, `LCall`, `PopParams` 명령으로 스택 인자 전달 규약을 IR 수준에 이미 새겨 넣는다.](https://web.stanford.edu/class/archive/cs/cs143/cs143.1128/handouts/240%20TAC%20Examples.pdf) 어느 쪽이든 가능하지만, 규약을 늦게 정할수록 IR이 여러 백엔드에 중립적으로 남는다.
 
 관통 예제의 `main`은 이렇게 낮아진다.
 
@@ -310,4 +312,4 @@ return x;
 - [Stanford CS143 Handout: Three Address Code Examples](https://web.stanford.edu/class/archive/cs/cs143/cs143.1128/handouts/240%20TAC%20Examples.pdf): 언어 구조별 세 주소 코드 번역 예제 모음
 - [Cornell CS 6120: Representing Programs](https://www.cs.cornell.edu/courses/cs6120/2020fa/lesson/2/): 기본 블록·제어 흐름 그래프 구성 알고리즘의 유도와 구현 과제
 
-다음 강의: [05B. 바이트코드와 스택 VM](05b-bytecode-vm.md)
+다음 강의: [바이트코드와 스택 VM](bytecode-vm.md)

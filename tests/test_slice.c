@@ -1,4 +1,4 @@
-/* 과제 A 테스트 스위트. 각 테스트는 assignments/01-c-foundations.md의
+/* 과제 A 테스트 스위트. 각 테스트는 archive/01-c-foundations.md의
    계약 문장 하나에 대응한다. 전부 통과하는 것이 과제 A의 완료 기준이다. */
 #include <stdint.h>
 #include <string.h>

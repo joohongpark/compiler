@@ -3,7 +3,7 @@
 ## 현재 상태
 
 - 현재 단계: 0단계 통과(2026-10-05). 1부 1단원 시작 전
-- 현재 과제: 1단원 `int main() { return 2; }`. 단원 문서 `units/01-return-2.md`, 골든 테스트 18개(실패 상태), 드라이버와 하네스 제공 완료(2026-10-18)
+- 현재 과제: 1단원 `int main() { return 2; }`. 시작점 `units/README.md`, 단원 문서 `units/01-return-2.md`, 노트 틀 `note/unit01.md`, 골든 테스트 18개(실패 상태), 드라이버와 하네스 제공 완료(2026-10-18)
 - 과정 구조 변경(2026-10-18): 이론을 먼저 배우는 단계식 순서에서, 작은 컴파일러를 끝까지 동작시키고 단원마다 기능을 더하는 순서로 변경. 이론 범위는 유지. 기준은 README "교육 방법론"과 CURRICULUM.md
 - 목표 난이도: 학부 3--4학년 수준
 - 진단 판정: 기초 보강 트랙, 목표 난이도는 유지
@@ -13,7 +13,7 @@
 - Apple Silicon `arm64`, Apple Clang 21.0.0
 - 엄격한 C11 경고 빌드 통과: `make check`
 - AddressSanitizer/UndefinedBehaviorSanitizer 빌드 통과: `make sanitize`
-- C 기초 복구 과제 명세 준비: `assignments/01-c-foundations.md`
+- C 기초 복구 과제 명세 준비: `archive/01-c-foundations.md`
 - Mini-C v1 언어 명세와 명세 검토 과제 준비
 - 1단계 어휘 분석 강의를 기준 자료를 반영해 두 문서(01a 이론·01b 설계)로 재작성, 구현 전 이론 평가 준비
 - 2--8단계 강의 13편을 기준 자료를 반영해 미리 작성하고 기술 검수(손검산·명세 대조·1차 자료 검증) 완료
@@ -28,7 +28,7 @@
 - 과제 C 제공물(2026-10-04): 계약 문장 확정, `src/arena.h` 뼈대, `src/arena.c` 스텁, `tests/test_arena.c` 15개(실패 상태), Makefile 규칙
 - 과제 C 통과(2026-10-05): 리뷰 3회. 지적 이력: 패딩이 잔여 공간보다 클 때 size_t 뺄셈 감김(heap overflow), buf 할당 실패 시 블록 구조체 누수, 큰 요청 판정이 할당 뒤에 있어 블록 누적·누수, sizeof 자리에 불필요한 정렬 계산. 평가 질문 4·5번 통과
 - 과제 01 전체 완료. sanitizer 검출 실험은 리뷰 중 실제 버그로 수행됨(UBSan: parse_i64 부호 있는 overflow, ASan: arena heap-buffer-overflow, dynarray double free)
-- 과제 02 A절과 7번 제출(2026-10-18): 7문항 중 5개 정답. A-4 `if (1)`은 타입 검사 오류, A-6 반환 누락은 제어 흐름 분석 오류인데 둘 다 정상으로 판정. 남은 문항은 해당 단원으로 이동(CURRICULUM.md "기존 과제의 위치")
+- 과제 02 A절과 7번 제출(2026-10-18): 7문항 중 5개 정답. A-4 `if (1)`은 타입 검사 오류, A-6 반환 누락은 제어 흐름 분석 오류인데 둘 다 정상으로 판정. 남은 문항은 해당 단원으로 이동(CURRICULUM.md "옛 과제의 위치")
 
 ## 평가 기준
 

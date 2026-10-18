@@ -1,8 +1,30 @@
 # Mini-C Compiler Study
 
-이 저장소는 C11로 작은 C 계열 언어의 컴파일러를 직접 만들며 컴파일러 이론을 학습하기 위한 작업 공간이다.
+C11로 작은 C 계열 언어 Mini-C의 컴파일러를 직접 만들며 컴파일러 이론을 배우는 저장소다.
 
-과정의 목표는 단순히 예제 코드를 완성하는 데 있지 않다. 완료 시점에는 다음 능력을 독립적으로 보여야 한다.
+## 시작하는 법
+
+[units/README.md](units/README.md)를 연다. 과정은 그 목록의 단원을 1번부터 순서대로 진행하는 것이 전부다. 단원 문서 맨 위의 할 일 목록이 그 단원에서 할 일 전부이며, 다른 문서는 할 일 목록이 가리킬 때만 연다.
+
+지금 진행 중인 단원은 [1단원](units/01-return-2.md)이다. 빌드와 테스트 명령은 [docs/build.md](docs/build.md)에 있다.
+
+## 저장소 구성
+
+| 위치 | 내용 | 언제 여는가 |
+|---|---|---|
+| [units/](units/README.md) | 단원 문서. 과정의 순서 | 항상 여기서 시작한다 |
+| `note/` | 학습자의 답과 기록 | 할 일 목록이 노트에 쓰라고 할 때 |
+| [LANGUAGE.md](LANGUAGE.md) | Mini-C v1 명세 | 할 일 목록이 명세의 절을 가리킬 때 |
+| [reference/](reference/README.md) | 이론 참고서 | 할 일 목록이 가리킬 때, 또는 더 알고 싶을 때 |
+| [docs/](docs/build.md) | 빌드와 테스트 사용법, [설계 결정 기록](docs/decisions/0001-toolchain-and-native-target.md) | 명령이 궁금할 때 |
+| `src/`, `tests/` | 컴파일러 소스와 테스트 | 할 일 목록이 가리킬 때 |
+| [CURRICULUM.md](CURRICULUM.md) | 전체 단원 지도, 단원별 이론 범위, 평가 시점 | 전체 계획이 궁금할 때 |
+| [PROGRESS.md](PROGRESS.md) | 평가 결과와 진행 기록 | 지난 기록을 볼 때 |
+| [archive/](archive/README.md) | 0단계 과제와 지난 과제 | 열지 않는다 |
+
+## 과정의 목표
+
+과정의 목표는 예제 코드를 완성하는 데 있지 않다. 완료 시점에는 다음 능력을 독립적으로 보여야 한다.
 
 - 정규 언어와 문맥 자유 문법을 이용해 렉서와 파서를 설계한다.
 - 이름 해석, 스코프, 타입 검사와 진단을 구현한다.
@@ -12,6 +34,8 @@
 - 처음 보는 작은 언어 또는 HTML 부분집합의 명세로부터 파서를 독립적으로 만든다.
 
 ## 교육 방법론
+
+이 절은 단원 문서를 만드는 기준이다. 과정을 진행하는 데 먼저 읽을 필요는 없다.
 
 이 과정의 이론 내용은 정규 컴파일러 과목과 같다. 바뀌는 것은 배우는 순서와 형식이다. 이론을 먼저 모두 배우고 구현하는 순서 대신, 작은 컴파일러를 처음부터 끝까지 동작시키고 단원마다 기능 하나를 더하며, 그 기능이 요구하는 이론을 그 시점에 배운다. 아래 원칙은 이론에 근거한 코드를 짜는 능력 일반에 관한 교육 연구에서 가져왔고, 컴파일러에 한정되지 않는다.
 
@@ -35,10 +59,12 @@
 2. **목표 입력**: 지금 컴파일러가 처리하지 못하는 프로그램 하나와 기대 결과.
 3. **시범 또는 시도**: 새 도구면 풀이 예제를 따라가고, 아는 도구면 먼저 시도한다.
 4. **예측과 실행**: 결과를 먼저 적고, 테스트를 돌려 clang 또는 기대값과 비교한다.
-5. **개념**: 관찰한 차이를 설명하는 개념을 배운다. 해당 강의 문서(`lessons/`)의 절을 참고서로 펼친다.
+5. **개념**: 관찰한 차이를 설명하는 개념을 배운다. 단원을 하는 데 필요한 설명은 단원 문서 안에 두고, 더 깊은 설명은 참고서(`reference/`)의 절을 가리킨다.
 6. **구현**: 설계 절차를 따라 짜고, 제공된 실패 테스트를 통과시킨다.
 7. **형식화**: 방금 만든 것을 이론의 언어로 다시 쓰고 손 문제를 푼다.
 8. **돌아보기**: 이번 단원의 설계 결정 하나와 그 이유를 노트(`note/`)에 2~3문장으로 남긴다. "이 검사를 어느 단계에 두었고 왜 거기인가"처럼 단계 구분에 관한 결정을 우선한다.
+
+단원 문서는 맨 위에 할 일 목록을 두고, 본문의 할 일마다 같은 번호의 `▶ 할 일 N` 표시를 붙인다. 절 제목은 단계 이름 대신 그 절에서 하는 일로 쓴다. 단원마다 할 일 번호와 같은 제목의 노트 틀(`note/unitNN.md`)을 제공한다.
 
 단원의 완료 정의는 제공 테스트 통과, `make sanitize` 통과, 확인 질문 답변, 돌아보기 노트다.
 
@@ -62,7 +88,7 @@
 
 ## 설명과 출처 원칙
 
-- 각 강의는 이전 대화나 수정 이력을 몰라도 문서만으로 읽히는 독립된 글이어야 한다.
+- 각 문서는 이전 대화나 수정 이력을 몰라도 문서만으로 읽히는 독립된 글이어야 한다. 단원 문서는 할 일 목록만 따라가도 단원을 끝낼 수 있어야 한다.
 - 피드백을 FAQ나 해명 문단으로 뒤에 누적하지 않는다. 관련 개념이 처음 나오는 위치를 다시 쓰고, 중복된 설명은 제거한다.
 - 하나의 개념은 정의, 예, 단계상 책임을 한곳에서 설명한다. 뒤에서는 필요한 만큼만 참조한다.
 - 생소한 용어는 표준 한국어 이름과 직관, 정확한 정의를 먼저 제시한다. 영어 원어는 처음에 한 번만 병기하고 이후 설명은 한국어로 통일한다.
@@ -70,40 +96,6 @@
 - `IDENT`, `KW_INT` 같은 내부 이름이 표준인지 예시인지 명시한다.
 - 출처는 실제 compiler나 언어 명세에 관한 주장을 뒷받침할 때 해당 문장에 1차 자료 링크로 붙인다. 별도의 긴 출처 목록은 만들지 않는다.
 - 문헌마다 `token`처럼 용례가 달라질 수 있는 단어는 이 과정에서 사용할 의미를 별도 계약으로 정의한다.
-
-## 문서
-
-- [CURRICULUM.md](CURRICULUM.md): 단원 순서, 단원별 이론과 강의 대응, 평가 시점
-- [LANGUAGE.md](LANGUAGE.md): 구현할 Mini-C v1의 규범적 명세
-- [PROGRESS.md](PROGRESS.md): 평가 결과와 보충 학습 기록
-- [lessons/00-foundations.md](lessons/00-foundations.md): 기초 보강 모듈 안내
-- [lessons/00a-source-to-executable.md](lessons/00a-source-to-executable.md): 소스부터 실행 파일까지 단계별 추적
-- [lessons/00b1-grammar-basics.md](lessons/00b1-grammar-basics.md): 문법 표기, 유도, 구문 트리, 모호성
-- [lessons/00b2-operator-grammar.md](lessons/00b2-operator-grammar.md): 우선순위, 결합 방향, 좌재귀와 좌인수분해
-- [lessons/00c-c-memory-lifetimes.md](lessons/00c-c-memory-lifetimes.md): C 객체 수명, 소유권, 슬라이스와 아레나
-- [lessons/01a-regular-languages.md](lessons/01a-regular-languages.md): 정규 언어, 정규식, NFA/DFA와 부분집합 구성
-- [lessons/01b-lexer-design.md](lessons/01b-lexer-design.md): 최장 일치, 오류 정책, 수제 렉서 설계
-- [lessons/02a-parsing-theory.md](lessons/02a-parsing-theory.md): nullable, FIRST/FOLLOW, LL(1)
-- [lessons/02b-bottom-up-parsing.md](lessons/02b-bottom-up-parsing.md): 이동-환원, LR(0) 항목과 SLR
-- [lessons/02c-parser-implementation.md](lessons/02c-parser-implementation.md): 재귀 하강과 Pratt, 오류 복구
-- [lessons/03a-names-and-scopes.md](lessons/03a-names-and-scopes.md): 이름 해석, 스코프 스택, 선행 참조
-- [lessons/03b-type-checking.md](lessons/03b-type-checking.md): 타입 검사, 반환 경로, 진단 설계
-- [lessons/04-tree-walk-interpreter.md](lessons/04-tree-walk-interpreter.md): 환경과 콜스택, 트리 순회 해석기
-- [lessons/05a-ir-and-cfg.md](lessons/05a-ir-and-cfg.md): 세 주소 코드, 기본 블록, CFG
-- [lessons/05b-bytecode-vm.md](lessons/05b-bytecode-vm.md): 바이트코드 설계와 스택 VM
-- [lessons/06a-codegen-basics.md](lessons/06a-codegen-basics.md): AArch64 코드 생성 기초
-- [lessons/06b-abi-and-functions.md](lessons/06b-abi-and-functions.md): AAPCS64, 스택 프레임, 함수 호출
-- [lessons/07a-dataflow-analysis.md](lessons/07a-dataflow-analysis.md): liveness와 고정점 계산
-- [lessons/07b-optimization.md](lessons/07b-optimization.md): 상수 접기·전파, 죽은 코드 제거
-- [lessons/08-testing-and-quality.md](lessons/08-testing-and-quality.md): fuzzing, 성질·메타모픽 테스트
-- [assignments/00-diagnostic.md](assignments/00-diagnostic.md): 첫 무채점 진단
-- [assignments/00-diagnostic-feedback.md](assignments/00-diagnostic-feedback.md): 문항별 진단 결과
-- [assignments/00b-foundation-recheck.md](assignments/00b-foundation-recheck.md): 기초 보강 재확인
-- [assignments/01-c-foundations.md](assignments/01-c-foundations.md): C 기초 복구 실습
-- [assignments/02-spec-review.md](assignments/02-spec-review.md): 문법·의미 규칙 검토 과제. 문항별로 1부 단원에 배치
-- [assignments/03-lexical-theory.md](assignments/03-lexical-theory.md): 렉서 이론·설계 평가. 4단원 형식화
-- [units/01-return-2.md](units/01-return-2.md): 1단원. `return 2;`를 실행 파일로
-- [docs/decisions/0001-toolchain-and-native-target.md](docs/decisions/0001-toolchain-and-native-target.md): 도구 체인과 AArch64 백엔드 결정
 
 ## 구현 대상
 
