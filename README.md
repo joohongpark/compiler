@@ -11,18 +11,40 @@
 - 기본 데이터 흐름 분석과 최적화를 구현하고 정당화한다.
 - 처음 보는 작은 언어 또는 HTML 부분집합의 명세로부터 파서를 독립적으로 만든다.
 
-## 학습 원칙
+## 교육 방법론
 
-각 단원은 다음 순서로 진행한다.
+이 과정의 이론 내용은 정규 컴파일러 과목과 같다. 바뀌는 것은 배우는 순서와 형식이다. 이론을 먼저 모두 배우고 구현하는 순서 대신, 작은 컴파일러를 처음부터 끝까지 동작시키고 단원마다 기능 하나를 더하며, 그 기능이 요구하는 이론을 그 시점에 배운다. 아래 원칙은 이론에 근거한 코드를 짜는 능력 일반에 관한 교육 연구에서 가져왔고, 컴파일러에 한정되지 않는다.
 
-1. 사전 질문으로 기존 이해를 확인한다.
-2. 핵심 이론을 공부하고 손으로 문제를 푼다.
-3. 설계안을 먼저 작성한 뒤 C로 구현한다.
-4. 자동 테스트, sanitizer, 반례 테스트를 통과시킨다.
-5. 코드 리뷰와 구두 설명 평가를 받는다.
-6. 평가 관문을 통과한 뒤 다음 단원으로 이동한다.
+### 원칙
 
-도움을 받을 때는 방향 힌트, 반례, 의사코드, 부분 코드, 참고 구현 순으로 도움의 강도를 높인다. 이해도 평가 전에는 가능한 한 학습자가 핵심 코드를 직접 작성한다.
+1. **작은 전체 과제에서 시작한다.** 각 단원은 소스에서 실행 파일까지 전체 경로를 거치는 과제이며, 과제의 범위만 점점 넓어진다. 부분 기술만 따로 연습하는 것은 전체 과제에 필요할 때로 한정한다. 근거는 [4C/ID 모형](https://openlearning.mit.edu/mit-faculty/research-based-learning-findings/four-component-instructional-design-4cid)의 전체 과제 학습이며, 컴파일러에서는 [Ghuloum의 점진적 구성법](https://www.schemeworkshop.org/2006/11-ghuloum.pdf)이 같은 구조다.
+2. **문제가 먼저, 이론은 그 문제의 답으로 온다.** 단원은 지금 컴파일러가 처리하지 못하는 구체적인 프로그램 하나로 시작한다. 근거는 [Merrill의 교수 제1원리](https://en.wikipedia.org/wiki/First_Principles_of_Instruction)의 문제 중심 원칙이다.
+3. **처음 보는 도구는 풀이 예제를 먼저 따라가고, 익숙한 도구는 먼저 시도한다.** 초심자에게는 풀이 예제가 문제 풀이보다 효과적이고, 실력이 오르면 같은 예제가 방해가 된다([전문성 역전 효과](https://en.wikipedia.org/wiki/Expertise_reversal_effect)). 먼저 시도하고 실패한 뒤 설명을 듣는 방식은 사전 지식이 있을 때만 효과가 있다([생산적 실패](https://edutopia.org/article/if-youre-not-failing-youre-not-learning)). 먼저 시도하는 시간은 20~30분을 상한으로 하고, 넘으면 다음 도움을 요청한다.
+4. **실행하기 전에 결과를 예측한다.** 테스트를 돌리기 전에 결과를 적고, 실행해 비교하고, 기존 코드를 고친 뒤 새 코드를 짠다. 근거는 [PRIMM](https://static.raspberrypi.org/files/curriculum/quickreads/11-Pedagogy_Summary_PRIMM_V4_2023.pdf)이다. Mini-C는 거의 유효한 C이므로 clang의 결과가 기본 정답이 된다. 정의가 C와 다른 경우(LANGUAGE.md 7절)는 테스트에 기대값을 직접 적는다.
+5. **구현은 매번 같은 설계 절차를 따른다.** 데이터 모양 정의, 계약, 예시 입력과 기대 출력, 함수 틀, 구현, 테스트 순서다. 근거는 [How to Design Programs의 설계 절차](https://en.wikipedia.org/wiki/How_to_Design_Programs)다.
+6. **단계마다 데이터의 모양을 명시적으로 그린다.** 토큰 열, 트리, 기호 표, 스택 프레임처럼 각 단계가 무엇을 받아 무엇을 내놓는지를 그림으로 고정한다. 근거는 실행 모델을 명시적으로 가르치라는 [notional machine](https://arxiv.org/html/2412.01545v1) 연구다.
+7. **만든 것을 표준 이론의 언어로 다시 쓴다.** 구현이 동작한 뒤 방금 짠 것을 문법, 오토마타, 타입 규칙, 데이터 흐름 방정식으로 다시 쓰고 손으로 문제를 푼다. 이 단계가 이론이 남는 지점이다. 구현 중에 자연스럽게 만나지 않는 이론(DFA 최소화, LR 파싱 등)은 우회 단원으로 명시해 배운다.
+8. **다시 읽지 말고 떠올린다.** 단원 시작마다 지난 단원의 질문을 보지 않고 답한다. 근거는 [인출 연습](https://cft.vanderbilt.edu/?p=22452)이다.
+9. **도움은 시범에서 시작해 점차 철수한다.** 새 도구를 처음 쓰는 단원에서는 강사가 생각 과정을 말하며 함께 짜고, 이후 단원에서는 목표 입력과 테스트만 준다. 근거는 [인지적 도제](https://www.aft.org/node/18441)의 시범, 코칭, 비계, 철수다.
+
+도움을 요청할 때의 강도는 방향 힌트, 반례, 의사코드, 부분 코드, 참고 구현 순으로 높인다.
+
+### 한 단원의 형식
+
+1. **떠올리기**: 지난 단원 질문 2~3개에 보지 않고 답한다.
+2. **목표 입력**: 지금 컴파일러가 처리하지 못하는 프로그램 하나와 기대 결과.
+3. **시범 또는 시도**: 새 도구면 풀이 예제를 따라가고, 아는 도구면 먼저 시도한다.
+4. **예측과 실행**: 결과를 먼저 적고, 테스트를 돌려 clang 또는 기대값과 비교한다.
+5. **개념**: 관찰한 차이를 설명하는 개념을 배운다. 해당 강의 문서(`lessons/`)의 절을 참고서로 펼친다.
+6. **구현**: 설계 절차를 따라 짜고, 제공된 실패 테스트를 통과시킨다.
+7. **형식화**: 방금 만든 것을 이론의 언어로 다시 쓰고 손 문제를 푼다.
+8. **돌아보기**: 이번 단원의 설계 결정 하나와 그 이유를 노트(`note/`)에 2~3문장으로 남긴다. "이 검사를 어느 단계에 두었고 왜 거기인가"처럼 단계 구분에 관한 결정을 우선한다.
+
+단원의 완료 정의는 제공 테스트 통과, `make sanitize` 통과, 확인 질문 답변, 돌아보기 노트다.
+
+### 리뷰
+
+리뷰는 정확성 버그와 메모리 안전성을 지적한다. 지적마다 재현하는 반례 하나를 붙이고, 한 번에 모아서 보낸다. 주석 문장과 문체는 학습자가 요청할 때만 본다.
 
 ### 구현 단계의 분업
 
@@ -34,7 +56,7 @@
 | 과제가 고정하지 않은 자료 구조·인터페이스 설계 | 테스트 러너와 테스트 스위트 — 구현 전에 실패하는 상태로 |
 | 리뷰에서 나온 지적의 수정 | 반례 실행과 sanitizer 결과 |
 | 평가 질문에 자기 말로 답하기 | Make 등 도구의 짧은 설명 |
-| 1단계부터: 자기 컴파일러를 깨뜨릴 것 같은 언어 입력 제안(golden 테스트 입력) | |
+| 1단원부터: 자기 컴파일러를 깨뜨릴 것 같은 언어 입력 제안(golden 테스트 입력) | 단원 문서: 목표 입력, 풀이 예제, 확인 질문 |
 
 구현의 완료 정의는 "제공된 테스트가 전부 통과하고, `make sanitize`가 통과하고, 리뷰를 마친 상태"다. 제공되는 테스트가 강제하는 동작은 모두 과제의 계약 문장에 명시되어 있어야 한다. 계약 주석은 소유권·수명·실패 시 상태처럼 실제 계약이 있는 함수에만 쓴다.
 
@@ -51,7 +73,7 @@
 
 ## 문서
 
-- [CURRICULUM.md](CURRICULUM.md): 24주 기본 과정과 필수 산출물
+- [CURRICULUM.md](CURRICULUM.md): 단원 순서, 단원별 이론과 강의 대응, 평가 시점
 - [LANGUAGE.md](LANGUAGE.md): 구현할 Mini-C v1의 규범적 명세
 - [PROGRESS.md](PROGRESS.md): 평가 결과와 보충 학습 기록
 - [lessons/00-foundations.md](lessons/00-foundations.md): 기초 보강 모듈 안내
@@ -78,8 +100,8 @@
 - [assignments/00-diagnostic-feedback.md](assignments/00-diagnostic-feedback.md): 문항별 진단 결과
 - [assignments/00b-foundation-recheck.md](assignments/00b-foundation-recheck.md): 기초 보강 재확인
 - [assignments/01-c-foundations.md](assignments/01-c-foundations.md): C 기초 복구 실습
-- [assignments/02-spec-review.md](assignments/02-spec-review.md): 문법·의미 규칙 검토 과제
-- [assignments/03-lexical-theory.md](assignments/03-lexical-theory.md): 렉서 이론·설계 평가
+- [assignments/02-spec-review.md](assignments/02-spec-review.md): 문법·의미 규칙 검토 과제. 문항별로 1부 단원에 배치
+- [assignments/03-lexical-theory.md](assignments/03-lexical-theory.md): 렉서 이론·설계 평가. 4단원 형식화
 - [docs/decisions/0001-toolchain-and-native-target.md](docs/decisions/0001-toolchain-and-native-target.md): 도구 체인과 AArch64 백엔드 결정
 
 ## 구현 대상

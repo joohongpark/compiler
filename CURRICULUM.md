@@ -2,14 +2,27 @@
 
 ## 과정 수준
 
-- 기준: 컴퓨터공학과 3--4학년 전공과목
-- 기본 기간: 24주
+- 기준: 컴퓨터공학과 3--4학년 전공과목과 같은 이론 범위
+- 기본 기간: 0단계 이후 약 24주. 단원당 약 1주, 우회 단원과 2부 단원은 1--2주
 - 권장 학습량: 주당 6--8시간
 - 구현 언어: C11
+- 출력 대상: AArch64 텍스트 어셈블리, 시스템 assembler와 linker로 실행 파일 생성([결정 0001](docs/decisions/0001-toolchain-and-native-target.md))
 - 선택 후속 과정: Rust 재구현
 - 최종 난이도: 작은 언어 명세를 받고 프런트엔드를 독립적으로 설계할 수 있는 수준
 
-기간은 마감이 아니라 예상치다. 각 단계의 평가 관문을 통과해야 다음 단계로 이동한다.
+기간은 마감이 아니라 예상치다. 배우는 방법과 한 단원의 형식은 [README](README.md)의 "교육 방법론"이 기준이다.
+
+## 과정의 구조
+
+| 부 | 단원 | 하는 일 |
+|---|---|---|
+| 0단계 | 완료 | 진단, C 자료 구조(슬라이스, 동적 배열, 아레나), 빌드와 sanitizer |
+| 1부: 관통 | 1--13 | 첫 단원부터 실행 파일을 내는 컴파일러를 만들고, 단원마다 언어 기능 하나를 더한다 |
+| 1부 회고 | - | 구현한 명세를 비평하고 고친다. 1부의 손 문제를 다시 푼다 |
+| 2부: 다시 깊게 | 14--18 | 동작하는 컴파일러에 IR, VM, 분석, 최적화, 품질 도구를 붙인다 |
+| 최종 전이 평가 | - | 처음 보는 언어와 HTML 부분집합의 파서를 독립적으로 만든다 |
+
+1부의 각 단원은 [LANGUAGE.md](LANGUAGE.md) 10절의 기능 개방 수준(L0--L4)을 더 잘게 나눈 것이다. 단원이 끝날 때마다 컴파일러는 그때까지의 기능 전체를 처리하는 실행 파일을 만들며, 이전 단원의 테스트는 계속 통과해야 한다.
 
 ## 컴파일 파이프라인
 
@@ -19,221 +32,60 @@ source
   -> AST
   -> name resolution and type checking
   -> typed AST
-  -> linear IR
-  -> control-flow graph
-  -> bytecode or machine-oriented IR
-  -> executable code
+  -> linear IR              (2부부터)
+  -> control-flow graph     (2부부터)
+  -> AArch64 assembly
+  -> executable
 ```
 
-바이트코드 VM은 실행 의미론을 검증하는 기준 구현으로 사용한다. 네이티브 백엔드는 호스트가 Apple Silicon이면 AArch64, Intel Mac이면 x86-64를 기본 대상으로 삼는다.
+1부는 AST에서 어셈블리를 직접 만든다. 2부에서 그 사이에 IR과 CFG를 넣고, 같은 IR에서 바이트코드 VM을 두 번째 실행 경로로 만든다.
 
-## 0단계: 진단과 도구 준비 — 1--2주
+## 시험 방식
 
-### 이론
+- 1부의 정답은 clang이다. Mini-C 프로그램은 대부분 유효한 C이므로, 같은 입력을 clang으로 컴파일한 실행 파일의 종료 코드와 비교한다.
+- C와 의미가 다른 경우는 기대값을 테스트에 직접 적는다. 정수 overflow의 modulo 의미, `INT64_MIN / -1`, 0으로 나누기 런타임 오류가 해당한다(LANGUAGE.md 7절).
+- 거부되어야 하는 프로그램은 "어느 단계가 어떤 진단으로 거부하는가"를 기대값으로 적는다.
+- 1단원부터 학습자가 자기 컴파일러를 깨뜨릴 것 같은 입력을 `.mc` 파일로 제안한다.
 
-- 컴파일러, 인터프리터, VM, assembler, linker의 역할
-- C 객체 수명, 포인터, 배열, 구조체, 함수 포인터
-- undefined behavior와 컴파일러 구현에서의 위험
-- 단위 테스트, golden test, differential test
+## 1부: 관통
 
-### 구현
+각 단원의 "형식화" 열은 구현 뒤에 표준 이론의 언어로 다시 쓰고 손으로 풀 내용이다. "참고 강의"는 개념과 형식화 단계에서 펼칠 기존 강의 문서다.
 
-- 엄격한 경고를 사용하는 C11 빌드
-- 작은 테스트 러너
-- 동적 배열, 문자열 슬라이스, arena allocator
-- AddressSanitizer와 UndefinedBehaviorSanitizer 실행 명령
+| 단원 | 목표 입력 | 새로 만드는 것 | 형식화 | 참고 강의 |
+|---|---|---|---|---|
+| 1 | `int main() { return 2; }` | 최소 렉서, 재귀 하강 파서, AST, 어셈블리 출력, 드라이버, clang 비교 테스트 | 파이프라인 단계별 데이터 모양, 토큰 계약, 정수 리터럴의 정규식 | 00a, 01b 1--2절 |
+| 2 | `return -(+3);` | 단항 연산, 괄호 | 재귀 문법, 유도, 구문 트리와 AST의 차이 | 00b1 |
+| 3 | `return 1 - 2 - 3 * 4 % 5;` | 이항 산술, 우선순위와 결합 방향, 나눗셈 런타임 검사 | 우선순위 계단, 좌재귀 제거, Pratt 파싱, modulo 의미 | 00b2, 02c, 06a |
+| 4 | 명세 3절의 모든 토큰 | 렉서 완성: 키워드, 기호, 주석, 위치, 렉싱 오류 진단 | **우회**: 정규식, NFA, DFA, 부분집합 구성, DFA 최소화, 최장 일치. 같은 토큰을 표 기반 DFA로 한 번 더 구현해 비교 | 01a, 01b, 과제 03 |
+| 5 | `return 1 < 2 && !false;` | `bool`, 비교, 논리, 단락 평가, 첫 타입 검사 | 타입 규칙을 추론 규칙으로 쓰기, 평가 순서, 분기 코드 | 03b 1--2절·4절, 04 3--4절 |
+| 6 | `int x = 1; x = x + 1; return x;` | 지역 변수, 대입, 스택 슬롯, 이름 해석 | 기호 표, 선언 이후 유효 범위, lvalue와 rvalue, 대입 왼쪽을 어느 단계에서 검사하는가 | 03a, 03b 3절, 04 2절 |
+| 7 | 중첩 블록과 `if`/`else` | 블록 스코프, shadowing, 조건 분기 | 스코프 스택, dangling-else | 03a, 00b2 4절 |
+| 8 | `while`로 합 구하기 | 반복, 레이블과 점프 | 자기 어셈블리에서 기본 블록과 CFG를 손으로 그리기 | 05a 5--6절 |
+| 9 | 재귀 피보나치, 상호 재귀 | 함수 정의와 호출, 시그니처 선수집, 호출 깊이 한도 | AAPCS64, 스택 프레임과 활성 레코드, 호출 전후 보존 상태 | 06b, 04 5절 |
+| 10 | `void` 함수, 반환이 빠진 함수 | `void`, 식 문장 규칙, 모든 경로 반환 검사 | 반환 경로 분석을 CFG 위의 문제로 쓰기 | 03b 5--6절 |
+| 11 | 전역 변수와 초기화 순서 | 전역 저장소, 초기화 코드, 선행 참조 정책 | 초기화 순서와 순환의 정의. 명세 5절의 빈틈을 이 단원에서 고친다 | 03a |
+| 12 | 손으로 계산할 문법들 | **우회**: 파싱 이론 | nullable, FIRST/FOLLOW, LL(1) 표, LR(0) 항목, SLR 표, 이동-환원 충돌. 자기 Mini-C 문법과 식 문법을 대상으로 한다 | 02a, 02b |
+| 13 | 오류가 여러 개인 프로그램 | 구문 오류 복구, 의미 오류 수집, 진단 형식 | panic-mode 복구, primary/secondary span, 진단의 단계 구분 | 02c, 03b 7절, LANGUAGE.md 9절 |
 
-### 통과 증거
+### 1부 회고
 
-- 진단 평가 완료
-- 소유권과 수명을 설명한 자료 구조 설계
-- 의도적으로 만든 메모리 오류를 sanitizer가 검출하는 실험
+- 구현해 본 명세를 비평하고 고친다. [과제 02](assignments/02-spec-review.md)의 C절(11--15번)이 이 시점의 과제다.
+- 1부 형식화 단계의 손 문제를 새 입력으로 다시 푼다. 정규식에서 DFA 만들기, FIRST/FOLLOW, 작은 LR(0) 항목 집합, 타입 규칙 적용, 스택 프레임 그리기다.
+- 이름 해석과 타입 검사를 별도 단계로 둔 이유, shadowing과 선행 참조 정책을 설계 노트로 정당화한다.
 
-## 1단계: 어휘 분석 — 3--4주
+## 2부: 다시 깊게
 
-### 이론
+2부는 1부의 컴파일러를 개선 대상으로 삼는다. 각 단원의 동기는 1부에서 이미 겪은 불편이다.
 
-- alphabet, string, language
-- 정규식, NFA, DFA, subset construction
-- DFA 최소화 개념
-- maximal munch와 키워드 우선순위
-- Unicode를 제외한 바이트 기반 소스 위치 추적
+| 단원 | 목표 | 새로 만드는 것 | 형식화 | 참고 강의 |
+|---|---|---|---|---|
+| 14 | AST에서 어셈블리로 바로 가는 코드 생성기의 중복을 없앤다 | typed AST에서 세 주소 코드로 낮추기, 기본 블록, CFG, IR에서 어셈블리 생성 | AST와 IR을 분리하는 이유, 임시 값, leader 찾기, SSA와 phi의 입문 개념 | 05a |
+| 15 | clang이 판정할 수 없는 프로그램의 두 번째 정답 | 트리 순회 해석기 또는 IR 해석기, 바이트코드 어셈블러와 스택 VM, 세 경로 차등 테스트 | 환경과 저장소, 스택 기계와 레지스터 기계, 스택 효과의 균형 | 04, 05b |
+| 16 | 쓰지 않는 값을 찾는다 | liveness 분석, 도달 정의 개요 | 격자, 전달 함수, 고정점. 작은 CFG의 liveness를 손으로 고정점까지 계산 | 07a |
+| 17 | 출력 어셈블리를 줄인다 | 상수 접기와 전파, 도달 불가능 블록 제거, 죽은 임시 값 제거. 선택: 선형 스캔 레지스터 할당 | 각 최적화의 보존 조건과 위험한 반례, 관찰 가능한 동작의 동등성 | 07b |
+| 18 | 컴파일러를 깨뜨린다 | 렉서와 파서 fuzz 대상, 진단 golden test, 성질 기반·메타모픽 테스트, 전체 회귀 모음 | 컴파일러 정확성 주장의 범위와 한계 | 08 |
 
-### 구현
-
-- 정수, 식별자, 키워드, 연산자, 구분자 렉싱
-- 주석과 공백 처리
-- line/column 및 byte offset 보존
-- 잘못된 문자와 종료되지 않은 리터럴 진단
-
-### 평가 관문
-
-- 간단한 정규식을 NFA와 DFA로 변환한다.
-- 중첩 구조를 정규 언어로 처리할 수 없는 이유를 설명한다.
-- 렉서가 adversarial test와 sanitizer를 통과한다.
-
-## 2단계: 구문 분석 — 5--7주
-
-### 이론
-
-- CFG, 유도, parse tree, AST
-- 문법의 모호성, 우선순위, 결합법칙
-- nullable, FIRST, FOLLOW
-- 좌재귀 제거와 left factoring
-- LL(1), LR(0), SLR, shift/reduce conflict
-- 재귀 하강과 Pratt parsing
-- panic-mode 오류 복구
-
-### 구현
-
-- 문장과 선언은 재귀 하강으로 파싱
-- 식은 Pratt parser로 파싱
-- AST 출력기와 source span
-- 최소 두 개의 구문 오류를 한 번의 실행에서 보고하는 복구
-
-### 평가 관문
-
-- 주어진 문법의 FIRST/FOLLOW 집합을 계산한다.
-- 작은 LR(0) item 집합을 손으로 구성한다.
-- 모호한 식 문법을 수정하고 결과를 설명한다.
-- AST snapshot test와 잘못된 입력 corpus를 통과한다.
-
-## 3단계: 의미 분석 — 8--10주
-
-### 이론
-
-- 선언과 정의, lexical scope, shadowing
-- symbol table과 이름 해석
-- 정적 타입 규칙과 타입 환경
-- lvalue/rvalue, 암시적 변환의 위험
-- 오류 진단의 primary span과 secondary span
-
-### 구현
-
-- 중첩 스코프와 심볼 테이블
-- 중복 선언과 미정의 이름 검사
-- 함수 시그니처와 호출 검사
-- 연산자별 타입 검사
-- 여러 의미 오류를 수집하는 진단기
-
-### 평가 관문
-
-- 이름 해석과 타입 검사가 별도 단계인 이유를 설명한다.
-- shadowing, forward reference 정책을 설계하고 정당화한다.
-- 올바른 프로그램과 잘못된 프로그램 corpus를 구분한다.
-
-## 4단계: 실행 의미론과 해석기 — 11--12주
-
-### 이론
-
-- 환경과 저장소의 차이
-- 식의 평가 순서
-- activation record와 call stack
-- recursion과 return 전파
-- short-circuit evaluation
-
-### 구현
-
-- typed AST를 실행하는 트리 순회 해석기
-- 함수 호출, 재귀, 지역 변수
-- 런타임 오류와 stack trace
-
-### 평가 관문
-
-- 예제 프로그램의 환경과 스택 변화를 손으로 추적한다.
-- 평가 순서와 short-circuit 반례를 설명한다.
-- 이후 VM 및 네이티브 결과와 비교할 기준 테스트를 만든다.
-
-## 5단계: IR과 바이트코드 VM — 13--15주
-
-### 이론
-
-- AST와 IR을 분리하는 이유
-- three-address code와 temporary
-- basic block, leader, CFG
-- stack machine과 register machine의 차이
-- SSA, phi node, dominance의 입문 개념
-
-### 구현
-
-- typed AST에서 선형 IR 생성
-- basic block과 CFG 구성
-- label, jump, conditional branch, call, return
-- bytecode assembler와 stack VM
-- 해석기와 VM의 differential test
-
-### 평가 관문
-
-- 짧은 프로그램을 직접 TAC와 CFG로 변환한다.
-- stack effect가 균형을 이루는지 분석한다.
-- 같은 입력에서 해석기와 VM 결과가 일치한다.
-
-## 6단계: 네이티브 코드 생성 — 16--19주
-
-### 이론
-
-- instruction selection
-- 레지스터, 플래그, 메모리 주소 지정
-- 호스트 ABI와 calling convention
-- stack alignment, caller/callee-saved register
-- prologue, epilogue, relocation과 linker의 역할
-
-### 구현
-
-- 산술식과 비교식 코드 생성
-- 지역 변수와 제어 흐름
-- 함수 호출, 인자, 반환, 재귀
-- 시스템 assembler/linker를 이용한 실행 파일 생성
-- 선택: 배열과 포인터
-
-### 평가 관문
-
-- 재귀 함수의 스택 프레임을 그린다.
-- 호출 전후 보존해야 하는 상태를 설명한다.
-- VM과 네이티브 실행 결과가 무작위 입력에서도 일치한다.
-
-## 7단계: 분석과 최적화 — 20--22주
-
-### 이론
-
-- lattice, transfer function, fixed point
-- use/def, liveness
-- reaching definitions 개요
-- constant folding과 constant propagation
-- dead code elimination
-- register allocation: graph coloring과 linear scan
-
-### 구현
-
-- 지역 상수 접기
-- CFG 기반 도달 불가능 블록 제거
-- liveness 분석
-- dead temporary 제거
-- 선택: linear-scan register allocator
-
-### 평가 관문
-
-- 작은 CFG의 liveness를 고정점까지 계산한다.
-- 각 최적화의 보존 조건과 위험한 반례를 제시한다.
-- 최적화 전후의 observable behavior가 같음을 테스트한다.
-
-## 8단계: 품질과 최종 전이 평가 — 23--24주
-
-### 이론
-
-- parser와 compiler의 fuzzing
-- property-based testing과 metamorphic testing
-- 잘못된 입력에 대한 견고성
-- 컴파일러 correctness의 범위와 한계
-
-### 구현
-
-- 전체 회귀 테스트 모음
-- lexer/parser fuzz target
-- 오류 메시지 golden test
-- 설계 문서와 알려진 제한 사항
-
-### 최종 전이 과제
+## 최종 전이 평가
 
 처음 보는 작은 언어 명세를 바탕으로 다음을 독립 수행한다.
 
@@ -244,6 +96,18 @@ source
 5. 설계 선택을 구두로 방어한다.
 
 두 번째 과제로 태그, 속성, 텍스트, entity, 중첩을 지원하는 HTML 부분집합 파서를 구현한다. 완전한 HTML5 호환 파서는 이 과정의 범위를 벗어나며 별도 고급 프로젝트로 취급한다.
+
+## 기존 과제의 위치
+
+| 과제 | 위치 |
+|---|---|
+| [00 진단](assignments/00-diagnostic.md), [00b 재확인](assignments/00b-foundation-recheck.md), [01 C 기초](assignments/01-c-foundations.md) | 0단계, 완료 |
+| [02 명세 검토](assignments/02-spec-review.md) A절, 7번 | 완료. 6번 반환 경로는 10단원에서 다시 다룬다 |
+| 02의 8번 대입 왼쪽 검사 | 6단원 형식화 |
+| 02의 9번 dangling-else | 7단원 형식화 |
+| 02의 10번 생략된 반환 식의 AST | 1단원과 10단원 |
+| 02의 C절 11--15번 | 1부 회고 |
+| [03 렉서 이론](assignments/03-lexical-theory.md) | 4단원 형식화 |
 
 ## 선택 심화 과정
 
@@ -262,14 +126,17 @@ source
 - *Crafting Interpreters*: 해석기와 VM 구현 감각
 - *Modern Compiler Implementation in C*: C 구현과 백엔드 참고
 - *Compilers: Principles, Techniques, and Tools*: 형식 이론 참고서
+- [*Writing a C Compiler*](https://norasandler.com/book/)와 [chibicc](https://github.com/rui314/chibicc): 기능을 하나씩 더하는 C 컴파일러 구성의 선례. 단원 순서를 정할 때 참고한다
+- [*Essentials of Compilation*](https://lists.seas.upenn.edu/pipermail/types-announce/2023/010652.html): 점진적 구성과 작은 단계(nanopass)를 결합한 교재. 2부 IR 단원의 구성 참고
 
 어떤 교재도 코드를 그대로 옮기는 용도로 사용하지 않는다. 읽은 내용을 현재 `Mini-C` 설계로 다시 표현하고, 구현 선택을 설명할 수 있어야 한다.
 
 ### 강의 문서 작성 기준 자료
 
-이 저장소의 강의 문서(`lessons/`)를 새로 쓰거나 개정할 때는 다음 공개 강의 자료에서 해당 주제의 설명 방식을 먼저 확인하고, 예제 전개 순서, 반례, 연습 문제 구성을 참조한다. 학습자가 다른 설명을 원할 때를 위해 각 강의 끝의 "더 읽을거리"에도 관련 자료를 연결한다.
+이 저장소의 강의 문서(`lessons/`)는 단원의 "개념"과 "형식화" 단계에서 펼치는 참고서다. 새로 쓰거나 개정할 때는 다음 공개 강의 자료에서 해당 주제의 설명 방식을 먼저 확인하고, 예제 전개 순서, 반례, 연습 문제 구성을 참조한다. 학습자가 다른 설명을 원할 때를 위해 각 강의 끝의 "더 읽을거리"에도 관련 자료를 연결한다.
 
 - [Crafting Interpreters 온라인판](https://craftinginterpreters.com/contents.html): 구현 중심 전개와 문법-코드 대응
 - [Stanford CS143 핸드아웃](https://web.stanford.edu/class/archive/cs/cs143/cs143.1128/handouts/): 주제별 이론 정리와 연습 문제
 - [Cornell CS 4120 강의 노트](https://www.cs.cornell.edu/courses/cs4120/2023sp/notes/): 간결한 형식 이론과 반례
 
+단원 문서(`units/`)는 README의 "한 단원의 형식"을 따른다. 각 단원을 시작할 때 목표 입력, 풀이 예제, 실패 상태의 테스트, 확인 질문을 함께 제공한다.
