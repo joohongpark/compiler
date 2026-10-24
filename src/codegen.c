@@ -1,8 +1,30 @@
 /* 1단원 스텁. units/01-return-2.md의 풀이 예제를 따라 채운다. */
+#include <inttypes.h>
+
 #include "codegen.h"
 
+/* 식 하나의 값을 x0에 둔다. 1단원의 식은 정수 리터럴 하나뿐이다. */
+static void emit_expression(const Node *n, FILE *out) {
+    fprintf(out, "\tmov\tx0, #%" PRId64 "\n", n->as.int_literal.value);
+}
+
+/* return 문: 값을 x0에 두고 호출자에게 돌아간다. */
+static void emit_statement(const Node *n, FILE *out) {
+    emit_expression(n->as.return_stmt.value, out);
+    fputs("\tret\n", out);
+}
+
+/* macOS에서 C의 함수 이름 f는 어셈블리 기호 _f가 된다. */
+static void emit_function(const Node *n, FILE *out) {
+    int len = (int)n->as.function.name.length;
+    const char *name = n->as.function.name.data;
+    fprintf(out, "\t.globl\t_%.*s\n", len, name);
+    fputs("\t.p2align\t2\n", out);
+    fprintf(out, "_%.*s:\n", len, name);
+    emit_statement(n->as.function.body, out);
+}
+
 bool codegen(const Node *program, FILE *out) {
-    (void)program;
-    (void)out;
-    return false;
+    emit_function(program, out);
+    return !ferror(out);
 }
