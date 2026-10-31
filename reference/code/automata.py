@@ -2,10 +2,13 @@
 그대로 옮긴 실행 모형이다. 본문의 표를 손으로 먼저 채운 뒤 실행해서 비교한다.
 
     python3 reference/code/automata.py dfa 42        # INT_LITERAL DFA 실행 추적
+    python3 reference/code/automata.py star aaa      # 'a*' NFA 실행 추적
     python3 reference/code/automata.py nfa '<='      # '<|<=' NFA 실행 추적
     python3 reference/code/automata.py thompson      # '<|<=' NFA의 전이 목록
     python3 reference/code/automata.py subset        # '<|<=' 부분집합 구성 표
     python3 reference/code/automata.py ends11        # '11로 끝나는' NFA의 부분집합 구성 표
+    python3 reference/code/automata.py minimize      # '<|<=' DFA의 최소화
+    python3 reference/code/automata.py pm            # '(+|-)=' 부분집합 구성과 최소화
     python3 reference/code/automata.py ident         # 직접 채운 IDENT 전이표 검사
 
 이 파일은 이론의 모형이다. Mini-C 렉서는 C로, 4단원에서 직접 짠다.
@@ -153,6 +156,21 @@ def less_or_less_equal():
     return nfa
 
 
+def a_star():
+    """정규식 'a*' 를 톰프슨 구성으로 조립한다."""
+    nfa = NFA()
+    nfa.start, nfa.accept = star(nfa, sym(nfa, "a"))     # 0 --a--> 1, 새 시작 2, 새 수락 3
+    return nfa
+
+
+def plus_or_minus_equal():
+    """정규식 '(+|-)=' 를 톰프슨 구성으로 조립한다. '+='와 '-='를 인식한다."""
+    nfa = NFA()
+    sign = alt(nfa, sym(nfa, "+"), sym(nfa, "-"))        # 0 --+--> 1, 2 -----> 3 / 4 -ε-> 0, 2 / 1, 3 -ε-> 5
+    nfa.start, nfa.accept = concat(nfa, sign, sym(nfa, "="))   # 5 -ε-> 6 --=--> 7
+    return nfa
+
+
 def ends_with_11():
     """5절의 '0과 1로 된 문자열 중 11로 끝나는 것' NFA. ε-전이가 없다."""
     nfa = NFA()
@@ -192,6 +210,36 @@ def subset_construction(nfa, alphabet, trace=False):
             print(f"| {names[s]} | {fmt(s)} | {row} | {ok} |")
     accept = {names[s] for s in order if nfa.accept in s}
     return DFA(names[start], accept, delta, classify=lambda ch: ch)
+
+
+# ------------------------------------------------- DFA 최소화 (5.5절)
+
+def minimize(dfa, alphabet, trace=False):
+    """분할 정제. 수락/비수락 두 그룹에서 출발해, 같은 그룹 안에서 어떤 기호로
+    서로 다른 그룹으로 가는 상태들을 떼어 낸다. 더 떼어 낼 것이 없으면 끝난다."""
+    states = sorted({dfa.start} | {s for s, _ in dfa.delta} | set(dfa.delta.values()))
+    groups = [g for g in (sorted(s for s in states if s in dfa.accept),
+                          sorted(s for s in states if s not in dfa.accept)) if g]
+    round_no = 0
+    while True:
+        if trace:
+            print(f"  {round_no}회차: " + "  ".join("{" + ", ".join(g) + "}" for g in groups))
+        index = {s: i for i, g in enumerate(groups) for s in g}
+        new_groups = []
+        for g in groups:
+            by_sig = {}
+            for s in g:
+                sig = tuple(index[dfa.delta[(s, c)]] for c in alphabet)
+                by_sig.setdefault(sig, []).append(s)
+            new_groups.extend(by_sig.values())
+        if len(new_groups) == len(groups):
+            break
+        groups = new_groups
+        round_no += 1
+    if trace:
+        merged = [g for g in groups if len(g) > 1]
+        print("  합칠 상태: " + ("  ".join("{" + ", ".join(g) + "}" for g in merged) if merged else "없음"))
+    return groups
 
 
 # ------------------------------------------------- 직접 채우는 IDENT 전이표
@@ -236,6 +284,8 @@ def main(argv):
     cmd = argv[1] if len(argv) > 1 else ""
     if cmd == "dfa" and len(argv) == 3:
         INT_LITERAL.run(argv[2], trace=True)
+    elif cmd == "star" and len(argv) == 3:
+        a_star().run(argv[2], trace=True)
     elif cmd == "nfa" and len(argv) == 3:
         less_or_less_equal().run(argv[2], trace=True)
     elif cmd == "thompson":
@@ -247,6 +297,12 @@ def main(argv):
         subset_construction(less_or_less_equal(), ["<", "="], trace=True)
     elif cmd == "ends11":
         subset_construction(ends_with_11(), ["0", "1"], trace=True)
+    elif cmd == "minimize":
+        minimize(subset_construction(less_or_less_equal(), ["<", "="]), ["<", "="], trace=True)
+    elif cmd == "pm":
+        dfa = subset_construction(plus_or_minus_equal(), ["+", "-", "="], trace=True)
+        print()
+        minimize(dfa, ["+", "-", "="], trace=True)
     elif cmd == "ident":
         check_ident()
     else:
