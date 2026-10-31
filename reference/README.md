@@ -17,7 +17,7 @@
 | [파서 구현](parser-implementation.md) | 재귀 하강과 Pratt, 오류 복구 | 개편 전 | 3 |
 | [코드 생성 기초](codegen-basics.md) | AArch64 명령, 스택 슬롯, 어셈블러와 링커 | 개편 전 | 3 |
 | [정규 언어](regular-languages.md) | 정규식, DFA, NFA, 톰프슨 구성, 부분집합 구성. 실행 모형 [code/automata.py](code/automata.py) | 개편됨 (1단원 기준) | - |
-| [렉서 설계](lexer-design.md) | 최장 일치, 오류 정책, 수제 렉서 설계 | 개편 전 | 4 |
+| [렉서 설계](lexer-design.md) | 렉서의 책임, 최장 일치와 우선순위, 마지막 수락 지점, peek/advance/match, Mini-C의 경계 결정 | 개편됨 (1단원 기준) | - |
 | [타입 검사](type-checking.md) | 타입 검사, 반환 경로, 진단 설계 | 개편 전 | 5 |
 | [트리 순회 해석기](tree-walk-interpreter.md) | 환경과 콜스택, 실행 의미 | 개편 전 | 5 |
 | [이름과 스코프](names-and-scopes.md) | 이름 해석, 스코프 스택, 선행 참조 | 개편 전 | 6 |
