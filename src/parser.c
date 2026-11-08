@@ -16,6 +16,7 @@ static const Token *peek(const Parser *p) {
     return da_at(p->tokens, p->index);
 }
 
+/* EOF가 아니라면, 다음 토큰으로 전진한다. */
 static const Token *advance(Parser *p) {
     const Token *t = peek(p);
     if (t->kind != TOK_EOF) {
@@ -80,17 +81,27 @@ static Node *parse_statement(Parser *p) {
 
 /* function = "int" IDENT "(" ")" "{" statement "}" ; */
 static Node *parse_function(Parser *p) {
+    /* "int" */
     const Token *kw = expect(p, TOK_KW_INT);
     if (kw == NULL) {
         return NULL;
     }
+    /* IDENT */
     const Token *name = expect(p, TOK_IDENT);
-    if (name == NULL || expect(p, TOK_LPAREN) == NULL || expect(p, TOK_RPAREN) == NULL
-        || expect(p, TOK_LBRACE) == NULL) {
+    if (name == NULL) {
         return NULL;
     }
+    /* "(" ")" "{" */
+    if (expect(p, TOK_LPAREN) == NULL || expect(p, TOK_RPAREN) == NULL || expect(p, TOK_LBRACE) == NULL) {
+        return NULL;
+    }
+    /* statement */
     Node *body = parse_statement(p);
-    if (body == NULL || expect(p, TOK_RBRACE) == NULL) {
+    if (body == NULL) {
+        return NULL;
+    }
+    /* "}" */
+    if (expect(p, TOK_RBRACE) == NULL) {
         return NULL;
     }
     Node *n = new_node(p, NODE_FUNCTION, kw->pos);
@@ -103,11 +114,15 @@ static Node *parse_function(Parser *p) {
 }
 
 /* program = function EOF ; */
-Node *parse(const DynArray *tokens, Arena *arena, Diag *diag) {
-    Parser p = { tokens, 0, arena, diag };
-    Node *fn = parse_function(&p);
-    if (fn == NULL || expect(&p, TOK_EOF) == NULL) {
+static Node *parse_program(Parser *p) {
+    Node *fn = parse_function(p);
+    if (fn == NULL || expect(p, TOK_EOF) == NULL) {
         return NULL;
     }
     return fn;
+}
+
+Node *parse(const DynArray *tokens, Arena *arena, Diag *diag) {
+    Parser p = { tokens, 0, arena, diag };
+    return parse_program(&p);
 }

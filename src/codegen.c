@@ -5,7 +5,19 @@
 
 /* 식 하나의 값을 x0에 둔다. 1단원의 식은 정수 리터럴 하나뿐이다. */
 static void emit_expression(const Node *n, FILE *out) {
-    fprintf(out, "\tmov\tx0, #%" PRId64 "\n", n->as.int_literal.value);
+    int64_t val = n->as.int_literal.value;
+    /* 0xffff 이하면 mov 명령 하나로 처리 */
+    if (0xffff >= val) {
+        fprintf(out, "\tmov\tx0, #%" PRId64 "\n", val);
+    } else {
+        fprintf(out, "\tmovz\tx0, #%" PRId64 "\n", val & 0xffff);
+        for (int i = 16; i  <= 48; i += 16) {
+            int partial = (val >> i) & 0xffff;
+            if (partial > 0) {
+                fprintf(out, "\tmovk\tx0, #%d, lsl #%d\n", partial, i);
+            }
+        }
+    }
 }
 
 /* return 문: 값을 x0에 두고 호출자에게 돌아간다. */
