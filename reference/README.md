@@ -12,7 +12,7 @@
 |---|---|---|---|
 | [소스에서 실행 파일까지](source-to-executable.md) | 컴파일 단계별로 프로그램이 바뀌는 모양 | 기초 | - |
 | [문법 기초](grammar-basics.md) | 문법 표기, 유도, 구문 트리, 모호성 | 기초 | - |
-| [연산자 문법](operator-grammar.md) | 우선순위, 결합 방향, 좌재귀와 좌인수분해 | 기초 | - |
+| [연산자 문법](operator-grammar.md) | 우선순위, 결합 방향, 좌재귀와 좌인수분해 | 개편됨 (1단원 기준) | - |
 | [C 수명과 소유권](c-memory-lifetimes.md) | C 객체 수명, 소유권, 슬라이스와 아레나 | 기초 | - |
 | [파서 구현](parser-implementation.md) | 재귀 하강과 Pratt, 오류 복구 | 개편 전 | 3 |
 | [코드 생성 기초](codegen-basics.md) | AArch64 명령, 스택 슬롯, 어셈블러와 링커 | 개편 전 | 3 |
