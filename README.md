@@ -6,7 +6,7 @@ C11로 작은 C 계열 언어 Mini-C의 컴파일러를 직접 만들며 컴파�
 
 [units/README.md](units/README.md)를 연다. 과정은 그 목록의 단원을 1번부터 순서대로 진행하는 것이 전부다. 단원 문서 맨 위의 할 일 목록이 그 단원에서 할 일 전부이며, 다른 문서는 할 일 목록이 가리킬 때만 연다.
 
-지금 진행 중인 단원은 [1단원](units/01-return-2.md)이다. 빌드와 테스트 명령은 [docs/build.md](docs/build.md)에 있다.
+지금 진행 중인 단원은 [2단원](units/02-unary.md)이다. 빌드와 테스트 명령은 [docs/build.md](docs/build.md)에 있다.
 
 ## 저장소 구성
 
