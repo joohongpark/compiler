@@ -7,6 +7,9 @@
 #   valid/NAME.mc       올바른 프로그램. minic으로 컴파일해 실행한 종료 코드를
 #                       정답과 비교한다. 정답은 NAME.exit 파일이 있으면 그 값,
 #                       없으면 같은 파일을 clang으로 C로 컴파일해 실행한 종료 코드.
+#                       NAME.exit의 내용이 runtime-error이면 런타임 오류로 끝나야 한다.
+#                       v1의 런타임 오류는 brk 명령이 일으키는 SIGTRAP이므로
+#                       종료 상태 133(128 + 5)을 기대한다.
 #   invalid/NAME.mc     거부되어야 하는 프로그램.
 #   invalid/NAME.expect 한 줄: "<단계> <줄>:<열>". 예: "parse 1:23"
 #                       minic이 종료 코드 1로 끝나고, 표준 오류에
@@ -58,8 +61,18 @@ for dir in "$@"; do
             report_fail "$src" "assembler or linker rejected the output"
             continue
         fi
-        "$tmp/prog"
+        # 신호로 끝난 프로세스에 대해 bash가 찍는 "Trace/BPT trap" 같은 줄을 숨긴다.
+        { "$tmp/prog"; } 2> /dev/null
         actual=$?
+        if [ "$expected" = "runtime-error" ]; then
+            if [ "$actual" != 133 ]; then
+                : > "$tmp/err"
+                report_fail "$src" "exit code $actual, expected a runtime error (133, SIGTRAP from brk)"
+                continue
+            fi
+            pass=$((pass + 1))
+            continue
+        fi
         if [ "$actual" != "$expected" ]; then
             : > "$tmp/err"
             report_fail "$src" "exit code $actual, expected $expected"

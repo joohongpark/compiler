@@ -1,0 +1,1 @@
+int main() { return 2 * 9 / 4 % 3; }
