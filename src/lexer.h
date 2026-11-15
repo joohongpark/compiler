@@ -21,6 +21,8 @@ typedef enum {
     TOK_LBRACE,
     TOK_RBRACE,
     TOK_SEMICOLON,
+    TOK_PLUS,
+    TOK_MINUS,
 } TokenKind;
 
 typedef struct {

@@ -9,6 +9,8 @@ typedef struct {
     Diag *diag;
 } Parser;
 
+static Node *parse_expression(Parser *p);
+
 /* 다음 토큰을 보기만 한다. 마지막 토큰이 TOK_EOF이고 advance가 그 너머로
    가지 않으므로 index는 항상 범위 안이다. tokens는 파싱 중에 바뀌지 않으므로
    da_at이 돌려준 포인터는 파싱이 끝날 때까지 유효하다. */
@@ -47,8 +49,22 @@ static Node *new_node(Parser *p, NodeKind kind, SourcePos pos) {
     return n;
 }
 
-/* expression = INT_LITERAL ; */
-static Node *parse_expression(Parser *p) {
+
+
+/* primary = "(" expression ")" | INT_LITERAL ; */
+static Node *parse_primary(Parser *p) {
+    const Token *t = peek(p);
+    /* "(" */
+    if (t->kind == TOK_LPAREN) {
+        advance(p);
+        /* expression ")" */
+        Node *value = parse_expression(p);
+        if (value == NULL || expect(p, TOK_RPAREN) == NULL) {
+            return NULL;
+        }
+        return value;
+    }
+    /* INT_LITERAL */
     const Token *lit = expect(p, TOK_INT_LITERAL);
     if (lit == NULL) {
         return NULL;
@@ -59,6 +75,39 @@ static Node *parse_expression(Parser *p) {
     }
     n->as.int_literal.value = lit->value;
     return n;
+}
+
+/* unary = ( "+" | "-" ) unary | primary ; */
+static Node *parse_unary(Parser *p) {
+    const Token *t = peek(p);
+    /* "+" | "-" */
+    if (t->kind == TOK_PLUS || t->kind == TOK_MINUS ) {
+        advance(p);
+        /* unary */
+        Node *unary = parse_unary(p);
+        if (unary == NULL) {
+            return NULL;
+        }
+        Node *n = new_node(p, NODE_UNARY, t->pos);
+        if (n == NULL) {
+            return NULL;
+        }
+        n->as.unary.unary = t->kind == TOK_PLUS ? UNARY_PLUS : UNARY_MINUS;
+        n->as.unary.target = unary;
+        return n;
+    }
+    /* primary */
+    Node *primary = parse_primary(p);
+    if (primary == NULL) {
+        return NULL;
+    }
+    return primary;
+}
+
+/* expression = unary ; */
+static Node *parse_expression(Parser *p) {
+    Node *unary = parse_unary(p);
+    return unary;
 }
 
 /* statement = "return" expression ";" ; */

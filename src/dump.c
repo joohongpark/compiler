@@ -3,6 +3,7 @@
 
 #include "dump.h"
 #include "lexer.h"
+#include "ast.h"
 
 void dump_tokens(const DynArray *tokens, FILE *out) {
     for (size_t i = 0; i < tokens->length; i++) {
@@ -35,6 +36,10 @@ static void dump_node(const Node *n, int depth, FILE *out) {
         return;
     case NODE_INT_LITERAL:
         fprintf(out, "IntLiteral %" PRId64 "\n", n->as.int_literal.value);
+        return;
+    case NODE_UNARY:
+        fprintf(out, "unary %c\n", n->as.unary.unary == UNARY_PLUS ? '+' : '-');
+        dump_node(n->as.unary.target, depth + 1, out);
         return;
     }
     fputs("(unknown node)\n", out);

@@ -4,7 +4,7 @@
 #include "codegen.h"
 
 /* 식 하나의 값을 x0에 둔다. 1단원의 식은 정수 리터럴 하나뿐이다. */
-static void emit_expression(const Node *n, FILE *out) {
+static void emit_int_literal(const Node *n, FILE *out) {
     int64_t val = n->as.int_literal.value;
     /* 0xffff 이하면 mov 명령 하나로 처리 */
     if (0xffff >= val) {
@@ -20,9 +20,27 @@ static void emit_expression(const Node *n, FILE *out) {
     }
 }
 
+/* 단항연산 */
+static void emit_unary(const Node *n, FILE *out) {
+    switch (n->kind) {
+        case NODE_INT_LITERAL:
+            emit_int_literal(n, out);
+            break;
+        case NODE_UNARY:
+            emit_unary(n->as.unary.target, out);
+            if (n->as.unary.unary == UNARY_MINUS) {
+                fprintf(out, "\tneg\tx0, x0\n");
+            }
+            break;
+        case NODE_FUNCTION:
+        case NODE_RETURN:
+            break;
+    }
+}
+
 /* return 문: 값을 x0에 두고 호출자에게 돌아간다. */
 static void emit_statement(const Node *n, FILE *out) {
-    emit_expression(n->as.return_stmt.value, out);
+    emit_unary(n->as.return_stmt.value, out);
     fputs("\tret\n", out);
 }
 

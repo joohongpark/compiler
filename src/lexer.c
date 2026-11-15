@@ -25,6 +25,10 @@ const char *token_kind_name(TokenKind kind) {
             return "'}'";
         case TOK_SEMICOLON:
             return "';'";
+        case TOK_PLUS:
+            return "'+'";
+        case TOK_MINUS:
+            return "'-'";
     }
     return "?";
 }
@@ -111,6 +115,12 @@ static bool single_char_kind(char c, TokenKind *kind) {
             return true;
         case ';':
             *kind = TOK_SEMICOLON;
+            return true;
+        case '+':
+            *kind = TOK_PLUS;
+            return true;
+        case '-':
+            *kind = TOK_MINUS;
             return true;
         default:
             return false;
