@@ -361,6 +361,8 @@ build/minic tests/golden/unit03/valid/add.mc
 
 </details>
 
+더 알고 싶으면 「코드 생성 기초」([reference/codegen-basics.md](../reference/codegen-basics.md))를 보세요. 이 절의 스택 방식을 다른 시도들과 비교하고, 레지스터와 명령, 16바이트 정렬, 어셈블러와 링커를 한곳에 정리했습니다.
+
 **확인 6.3.** `return 10 / (3 - 3 * 1);`은 컴파일 오류일까요, 런타임 오류일까요? `return 0 / 5;`는요?
 
 <details>
@@ -444,7 +446,7 @@ make sanitize
    | `INT64_MIN / -1` | |
    | `INT64_MIN % -1` | |
 
-더 알고 싶으면 「파서 구현」 4--6절([reference/parser-implementation.md](../reference/parser-implementation.md))에 Pratt 파싱의 자세한 설명과 추적이 있습니다. 이 문서는 아직 예전 순서로 쓰여 있어서 "2단계", "다음 강의" 같은 표현이 지금 단원 순서와 맞지 않습니다.
+더 알고 싶으면 형식화 3번을 푼 뒤에 「파서 구현」 3--6절([reference/parser-implementation.md](../reference/parser-implementation.md))을 보세요. Pratt 파싱의 결합력 표 전체와 추적이 있습니다. 3번의 답이 들어 있으니 먼저 풀고 여세요.
 
 ## 9. 돌아보기
 
