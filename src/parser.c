@@ -92,7 +92,7 @@ static Node *parse_unary(Parser *p) {
         if (n == NULL) {
             return NULL;
         }
-        n->as.unary.unary = t->kind == TOK_PLUS ? UNARY_PLUS : UNARY_MINUS;
+        n->as.unary.op = t->kind == TOK_PLUS ? UNARY_PLUS : UNARY_MINUS;
         n->as.unary.target = unary;
         return n;
     }
@@ -104,10 +104,88 @@ static Node *parse_unary(Parser *p) {
     return primary;
 }
 
-/* expression = unary ; */
+/* 이항 연산자 토큰을 AST의 연산자로 바꾼다. 부르는 쪽이 이항 연산자 토큰만 넘긴다. */
+static BinaryOp binary_op_of(TokenKind kind) {
+    switch (kind) {
+        case TOK_PLUS:
+            return BINARY_PLUS;
+        case TOK_MINUS:
+            return BINARY_MINUS;
+        case TOK_ASTERISK:
+            return BINARY_MULTIPLY;
+        case TOK_SLASH:
+            return BINARY_DIVIDE;
+        case TOK_PERCENT:
+            return BINARY_REM;
+        default:
+            return BINARY_PLUS;
+    }
+}
+
+/* factor = unary { ( "*" | "/" | "%" ) unary } ; */
+static Node *parse_factor(Parser *p) {
+    Node *parent_unary = parse_unary(p);
+    if (parent_unary == NULL) {
+        return NULL;
+    }
+    while (true) {
+        const Token *t = peek(p);
+        /* "*" | "/" | "%" */
+        if (t->kind == TOK_ASTERISK || t->kind == TOK_SLASH || t->kind == TOK_PERCENT ) {
+            advance(p);
+            /* unary */
+            Node *right_unary = parse_unary(p);
+            if (right_unary == NULL) {
+                return NULL;
+            }
+            Node *n = new_node(p, NODE_BINARY, t->pos);
+            if (n == NULL) {
+                return NULL;
+            }
+            n->as.binary.op = binary_op_of(t->kind);
+            n->as.binary.lhs = parent_unary;
+            n->as.binary.rhs = right_unary;
+            parent_unary = n;
+        } else {
+            return parent_unary;
+        }
+    }
+}
+
+/* term = factor { ( "+" | "-" ) factor } ; */
+static Node *parse_term(Parser *p) {
+    Node *parent_factor = parse_factor(p);
+    if (parent_factor == NULL) {
+        return NULL;
+    }
+    while (true) {
+        const Token *t = peek(p);
+        /* "+" | "-" */
+        if (t->kind == TOK_PLUS || t->kind == TOK_MINUS ) {
+            advance(p);
+            /* factor */
+            Node *right_factor = parse_factor(p);
+            if (right_factor == NULL) {
+                return NULL;
+            }
+            Node *n = new_node(p, NODE_BINARY, t->pos);
+            if (n == NULL) {
+                return NULL;
+            }
+            n->as.binary.op = binary_op_of(t->kind);
+            n->as.binary.lhs = parent_factor;
+            n->as.binary.rhs = right_factor;
+            parent_factor = n;
+        } else {
+            return parent_factor;
+        }
+    }
+}
+
+/* expression = term ; */
 static Node *parse_expression(Parser *p) {
-    Node *unary = parse_unary(p);
-    return unary;
+    Node *term = parse_term(p);
+    return term;
 }
 
 /* statement = "return" expression ";" ; */

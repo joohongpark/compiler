@@ -23,6 +23,9 @@ typedef enum {
     TOK_SEMICOLON,
     TOK_PLUS,
     TOK_MINUS,
+    TOK_ASTERISK,
+    TOK_SLASH,
+    TOK_PERCENT,
 } TokenKind;
 
 typedef struct {

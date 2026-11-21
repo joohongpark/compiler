@@ -29,6 +29,12 @@ const char *token_kind_name(TokenKind kind) {
             return "'+'";
         case TOK_MINUS:
             return "'-'";
+        case TOK_ASTERISK:
+            return "'*'";
+        case TOK_SLASH:
+            return "'/'";
+        case TOK_PERCENT:
+            return "'%'";
     }
     return "?";
 }
@@ -121,6 +127,15 @@ static bool single_char_kind(char c, TokenKind *kind) {
             return true;
         case '-':
             *kind = TOK_MINUS;
+            return true;
+        case '*':
+            *kind = TOK_ASTERISK;
+            return true;
+        case '/':
+            *kind = TOK_SLASH;
+            return true;
+        case '%':
+            *kind = TOK_PERCENT;
             return true;
         default:
             return false;

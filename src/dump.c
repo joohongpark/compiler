@@ -19,6 +19,23 @@ static void indent(int depth, FILE *out) {
     }
 }
 
+static char binary_operator_to_char(BinaryOp op) {
+    switch (op) {
+        case BINARY_PLUS:
+            return '+';
+        case BINARY_MINUS:
+            return '-';
+        case BINARY_MULTIPLY:
+            return '*';
+        case BINARY_DIVIDE:
+            return '/';
+        case BINARY_REM:
+            return '%';
+        default:
+            return '?';
+    }
+}
+
 static void dump_node(const Node *n, int depth, FILE *out) {
     indent(depth, out);
     if (n == NULL) {
@@ -38,8 +55,13 @@ static void dump_node(const Node *n, int depth, FILE *out) {
         fprintf(out, "IntLiteral %" PRId64 "\n", n->as.int_literal.value);
         return;
     case NODE_UNARY:
-        fprintf(out, "unary %c\n", n->as.unary.unary == UNARY_PLUS ? '+' : '-');
+        fprintf(out, "unary operator %c\n", n->as.unary.op == UNARY_PLUS ? '+' : '-');
         dump_node(n->as.unary.target, depth + 1, out);
+        return;
+    case NODE_BINARY:
+        fprintf(out, "binary operator %c\n", binary_operator_to_char(n->as.binary.op));
+        dump_node(n->as.binary.lhs, depth + 1, out);
+        dump_node(n->as.binary.rhs, depth + 1, out);
         return;
     }
     fputs("(unknown node)\n", out);
