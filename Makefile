@@ -25,7 +25,13 @@ MINIC_BIN := $(BUILD_DIR)/minic
 SANITIZED_MINIC_BIN := $(BUILD_DIR)/minic-sanitized
 GOLDEN_DIRS := $(sort $(wildcard tests/golden/unit*/))
 
-.PHONY: all check check-env sanitize golden clean
+# 4단원 실습: 표 기반 DFA. minic에는 연결하지 않고 make check-dfa로만 시험한다.
+SYMBOL_DFA_SRCS := src/symbol_dfa.c src/lexer.c src/diag.c src/slice.c src/dynarray.c \
+	tests/test_symbol_dfa.c
+TEST_SYMBOL_DFA_BIN := $(BUILD_DIR)/test-symbol-dfa
+SANITIZED_TEST_SYMBOL_DFA_BIN := $(BUILD_DIR)/test-symbol-dfa-sanitized
+
+.PHONY: all check check-env check-dfa sanitize golden clean
 
 all: check
 
@@ -38,6 +44,10 @@ check: $(SMOKE_BIN) $(TEST_SLICE_BIN) $(TEST_DYNARRAY_BIN) $(TEST_ARENA_BIN) $(M
 
 golden: $(MINIC_BIN)
 	tests/golden.sh $(MINIC_BIN) $(GOLDEN_DIRS)
+
+check-dfa: $(TEST_SYMBOL_DFA_BIN) $(SANITIZED_TEST_SYMBOL_DFA_BIN)
+	$(TEST_SYMBOL_DFA_BIN)
+	$(SANITIZED_TEST_SYMBOL_DFA_BIN)
 
 check-env:
 	@uname -srm
@@ -70,6 +80,13 @@ $(TEST_ARENA_BIN): src/arena.c src/arena.h tests/test_arena.c tests/test_runner.
 $(SANITIZED_TEST_ARENA_BIN): src/arena.c src/arena.h tests/test_arena.c tests/test_runner.h | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(COMMON_CFLAGS) $(DEBUG_CFLAGS) \
 		$(SANITIZER_FLAGS) src/arena.c tests/test_arena.c -o $@
+
+$(TEST_SYMBOL_DFA_BIN): $(SYMBOL_DFA_SRCS) $(MINIC_HDRS) tests/test_runner.h | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(COMMON_CFLAGS) $(DEBUG_CFLAGS) $(SYMBOL_DFA_SRCS) -o $@
+
+$(SANITIZED_TEST_SYMBOL_DFA_BIN): $(SYMBOL_DFA_SRCS) $(MINIC_HDRS) tests/test_runner.h | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(COMMON_CFLAGS) $(DEBUG_CFLAGS) \
+		$(SANITIZER_FLAGS) $(SYMBOL_DFA_SRCS) -o $@
 
 $(MINIC_BIN): $(MINIC_SRCS) $(MINIC_HDRS) | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(COMMON_CFLAGS) $(DEBUG_CFLAGS) $(MINIC_SRCS) -o $@

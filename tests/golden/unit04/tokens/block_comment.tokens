@@ -1,0 +1,5 @@
+1:1 identifier "a"
+1:13 identifier "b"
+3:13 identifier "c"
+4:14 identifier "d"
+5:1 end of file ""

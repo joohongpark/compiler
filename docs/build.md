@@ -45,6 +45,8 @@ tests/golden/unitNN/
   valid/NAME.mc         올바른 프로그램
   valid/NAME.exit       (선택) 정답 종료 코드. 없으면 clang 결과가 정답.
                         runtime-error라고 적으면 런타임 오류로 끝나야 한다
+  tokens/NAME.mc        렉서만 검사하는 입력 (4단원부터)
+  tokens/NAME.tokens    minic --tokens의 기대 출력
   invalid/NAME.mc       거부되어야 하는 프로그램
   invalid/NAME.expect   "<단계> <줄>:<열>"  예: parse 1:23
 ```
@@ -55,6 +57,8 @@ tests/golden/unitNN/
 2. 그 종료 코드를 정답과 비교한다. 정답은 `.exit` 파일이 있으면 그 값이고, 없으면 같은 파일을 clang으로 C로 컴파일해 실행한 종료 코드다.
 3. `invalid`의 각 파일은 `minic`이 종료 코드 1로 끝나고, 표준 오류에 `:<줄>:<열>: error[<단계>]`가 있어야 통과한다. 종료 코드가 128 이상이면 컴파일러가 신호로 죽은 것이므로 버그다.
 
+4. `tokens`의 각 파일은 `minic --tokens`의 출력이 `.tokens` 파일과 같아야 통과한다. 한 줄에 토큰 하나, `줄:열 종류이름 "원문"` 형식이다. 공백과 탭이 이어진 곳은 공백 하나로 바꾼 뒤 비교하므로 칸 맞춤은 달라도 된다. 파서가 아직 받지 못하는 토큰도 이 디렉터리에서는 시험할 수 있다.
+
 `.exit`가 필요한 경우는 Mini-C와 C의 의미가 다를 때다. 예를 들어 `010`은 C에서 8진수 8이지만 Mini-C에서는 10진수 10이다.
 
 0으로 나누기처럼 명세가 런타임 오류로 정한 프로그램은 `.exit`에 `runtime-error`라고 적는다. 3단원부터 v1의 런타임 오류는 `brk` 명령으로 프로세스를 멈추는 것이고, 프로세스는 SIGTRAP 신호로 끝난다. 셸은 신호로 끝난 프로세스의 종료 상태를 128 + 신호 번호로 보여 주므로 하네스는 133(SIGTRAP은 5번)을 기대한다. 함수 호출이 생기는 9단원에서 런타임 오류가 메시지를 내고 정해진 코드로 끝나도록 바뀌면, 테스트 파일은 그대로 두고 하네스의 이 판정만 바꾼다.
@@ -63,3 +67,6 @@ tests/golden/unitNN/
 
 컴파일러에 새 소스 파일을 추가하면 `Makefile`의 `MINIC_SRCS`에 한 줄 추가한다. 헤더는 `src/*.h`가 자동으로 재료가 된다.
 
+## 표 기반 DFA 실습 (4단원)
+
+`make check-dfa`는 `src/symbol_dfa.c`를 `tests/test_symbol_dfa.c`와 함께 빌드해 일반 빌드와 sanitizer 빌드로 한 번씩 실행한다. 이 파일은 컴파일러 본체 `minic`에 연결하지 않으므로 `make check`에는 들어 있지 않다.

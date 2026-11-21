@@ -1,0 +1,2 @@
+// comment @ is ignored here
+  $

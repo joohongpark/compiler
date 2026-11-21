@@ -18,8 +18,8 @@
 |---|---|---|
 | [1](01-return-2.md) | `int main() { return 2; }` | 완료 |
 | [2](02-unary.md) | `return -(+3);` | 완료 |
-| [3](03-arithmetic.md) | `return 1 - 2 - 3 * 4 % 5;` | 진행 중 |
-| 4 | 명세 3절의 모든 토큰 | 예정 |
+| [3](03-arithmetic.md) | `return 1 - 2 - 3 * 4 % 5;` | 완료 |
+| [4](04-all-tokens.md) | 명세 3절의 모든 토큰 | 진행 중 |
 | 5 | `return 1 < 2 && !false;` | 예정 |
 | 6 | `int x = 1; x = x + 1; return x;` | 예정 |
 | 7 | 중첩 블록과 `if`/`else` | 예정 |
