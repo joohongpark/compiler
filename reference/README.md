@@ -14,7 +14,8 @@
 | [문법 기초](grammar-basics.md) | 문법 표기, 유도, 구문 트리, 모호성 | 기초 | - |
 | [연산자 문법](operator-grammar.md) | 우선순위, 결합 방향, 좌재귀와 좌인수분해 | 개편됨 (1단원 기준) | - |
 | [C 수명과 소유권](c-memory-lifetimes.md) | C 객체 수명, 소유권, 슬라이스와 아레나 | 기초 | - |
-| [파서 구현](parser-implementation.md) | 재귀 하강, Pratt, LR의 동작과 비교, AST 위치, 오류 복구 | 개편됨 (3단원 기준) | - |
+| [파서 구현](parser-implementation.md) | 재귀 하강, Pratt, LR을 네 강으로 설명하고 비교 | 개편됨 (3단원 기준) | - |
+| [파서 진단](parser-diagnostics.md) | AST 노드의 위치, 패닉 모드 오류 복구 | 개편됨 (13단원에서 씁니다) | - |
 | [코드 생성 기초](codegen-basics.md) | AArch64 명령, `x0`과 스택으로 식 계산하기, 런타임 오류, 어셈블러와 링커 | 개편됨 (3단원 기준). 6, 8, 9단원에서 절을 더합니다 | - |
 | [정규 언어](regular-languages.md) | 정규식, DFA, NFA, 톰프슨 구성, 부분집합 구성. 실행 모형 [code/automata.py](code/automata.py) | 개편됨 (1단원 기준) | - |
 | [렉서 설계](lexer-design.md) | 렉서의 책임, 최장 일치와 우선순위, 마지막 수락 지점, peek/advance/match, Mini-C의 경계 결정 | 개편됨 (1단원 기준) | - |

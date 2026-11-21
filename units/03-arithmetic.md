@@ -446,7 +446,7 @@ make sanitize
    | `INT64_MIN / -1` | |
    | `INT64_MIN % -1` | |
 
-더 알고 싶으면 형식화 3번을 푼 뒤에 「파서 구현」 3--4절([reference/parser-implementation.md](../reference/parser-implementation.md))을 보세요. 3단원 코드에서 Pratt 파싱까지 두 단계로 바꿔 가는 과정과 결합력 표 전체, 추적이 있습니다. 3번의 답이 들어 있으니 먼저 풀고 여세요.
+더 알고 싶으면 형식화 3번을 푼 뒤에 「파서 구현」 2강([reference/parser-implementation.md](../reference/parser-implementation.md))을 보세요. Pratt 파서의 핵심 함수와 단계별 추적, 결합력 표 전체가 있습니다. 3번의 답이 들어 있으니 먼저 풀고 여세요.
 
 ## 9. 돌아보기
 
