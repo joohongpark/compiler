@@ -19,6 +19,7 @@
 | [코드 생성 기초](codegen-basics.md) | AArch64 명령, `x0`과 스택으로 식 계산하기, 런타임 오류, 어셈블러와 링커 | 개편됨 (3단원 기준). 6, 8, 9단원에서 절을 더합니다 | - |
 | [정규 언어](regular-languages.md) | 정규식, DFA, NFA, 톰프슨 구성, 부분집합 구성. 실행 모형 [code/automata.py](code/automata.py) | 개편됨 (1단원 기준) | - |
 | [렉서 설계](lexer-design.md) | 렉서의 책임, 최장 일치와 우선순위, 마지막 수락 지점, peek/advance/match, Mini-C의 경계 결정 | 개편됨 (1단원 기준) | - |
+| [표 기반 렉서](table-driven-lexer.md) | `if` 코드, 상태 변수, 전이표의 세 단계로 본 DFA 구현. 마지막 수락 지점을 기억하는 반복문 | 개편됨 (4단원 할 일 13까지 기준) | - |
 | [타입 검사](type-checking.md) | 타입 검사, 반환 경로, 진단 설계 | 개편 전 | 5 |
 | [트리 순회 해석기](tree-walk-interpreter.md) | 환경과 콜스택, 실행 의미 | 개편 전 | 5 |
 | [이름과 스코프](names-and-scopes.md) | 이름 해석, 스코프 스택, 선행 참조 | 개편 전 | 6 |
