@@ -3,6 +3,20 @@
 
 #include "lexer.h"
 
+static const struct {
+    const char *word; TokenKind kind;
+} token_keyword_to_kind[] = {
+    {"int", TOK_KW_INT},
+    {"bool", TOK_KW_BOOLEAN},
+    {"if", TOK_KW_IF_COND},
+    {"else", TOK_KW_ELSE_COND},
+    {"while", TOK_KW_WHILE_COND},
+    {"true", TOK_KW_TRUE},
+    {"false", TOK_KW_FALSE},
+    {"void", TOK_KW_VOID},
+    {"return", TOK_KW_RETURN},
+};
+
 const char *token_kind_name(TokenKind kind) {
     switch(kind) {
         case TOK_EOF:
@@ -13,6 +27,20 @@ const char *token_kind_name(TokenKind kind) {
             return "identifier";
         case TOK_KW_INT:
             return "'int'";
+        case TOK_KW_BOOLEAN:
+            return "'bool'";
+        case TOK_KW_IF_COND:
+            return "'if'";
+        case TOK_KW_ELSE_COND:
+            return "'else'";
+        case TOK_KW_WHILE_COND:
+            return "'while'";
+        case TOK_KW_TRUE:
+            return "'true'";
+        case TOK_KW_FALSE:
+            return "'false'";
+        case TOK_KW_VOID:
+            return "'void'";
         case TOK_KW_RETURN:
             return "'return'";
         case TOK_LPAREN:
@@ -23,6 +51,8 @@ const char *token_kind_name(TokenKind kind) {
             return "'{'";
         case TOK_RBRACE:
             return "'}'";
+        case TOK_COMMA:
+            return "','";
         case TOK_SEMICOLON:
             return "';'";
         case TOK_PLUS:
@@ -35,6 +65,26 @@ const char *token_kind_name(TokenKind kind) {
             return "'/'";
         case TOK_PERCENT:
             return "'%'";
+        case TOK_EXCLAMATION:
+            return "'!'";
+        case TOK_DOUBLE_AND:
+            return "'&&'";
+        case TOK_DOUBLE_PIPE:
+            return "'||'";
+        case TOK_ASSIGN:
+            return "'='";
+        case TOK_EQUAL:
+            return "'=='";
+        case TOK_NOT_EQUAL:
+            return "'!='";
+        case TOK_LESS:
+            return "'<'";
+        case TOK_LESS_EQUAL:
+            return "'<='";
+        case TOK_BIGGER:
+            return "'>'";
+        case TOK_BIGGER_EQUAL:
+            return "'>='";
     }
     return "?";
 }
@@ -78,6 +128,16 @@ static void step(Lexer *lx) {
     lx->offset += 1;
 }
 
+/* 입력이 남아 있고 지금 글자가 c이면, 그 글자를 소비하고 true를 돌려준다.
+   아니면 아무것도 소비하지 않고 false를 돌려준다. */
+static bool match(Lexer *lx, char c) {
+    if (!at_end(lx) && current(lx) == c) {
+        step(lx);
+        return true;
+    }
+    return false;
+}
+
 /* 숫자인가? */
 static bool is_digit(char c) {
     return c >= '0' && c <= '9';
@@ -95,16 +155,80 @@ static bool is_ident_rest(char c) {
 
 /* 키워드인지 식별자인지 확인 */
 static TokenKind keyword_or_ident(StringSlice text) {
-    if (slice_eq(text, slice_from_cstr("int"))) {
-        return TOK_KW_INT;
-    }
-    if (slice_eq(text, slice_from_cstr("return"))) {
-        return TOK_KW_RETURN;
+    size_t len = sizeof token_keyword_to_kind / sizeof token_keyword_to_kind[0];
+    for (size_t i = 0; i < len; i++) {
+        if (slice_eq(text, slice_from_cstr(token_keyword_to_kind[i].word))) {
+            return token_keyword_to_kind[i].kind;
+        }
     }
     return TOK_IDENT;
 }
+/* 한줄주석 스킵 */
+static void skip_line_comment(Lexer *lx) {
+    // 개행 만날때까지 소비
+    while (!at_end(lx) && current(lx) != '\n') {
+        step(lx);
+    }
+}
 
-/* 문자 종류 식별 */
+/* 블록주석 스킵. 닫는 기호를 찾으면 true, 입력이 끝나면 false */
+static bool skip_block_comment(Lexer *lx) {
+    while (true) {
+        if (at_end(lx)) {
+            /* 개행 닫히지 않은 상태로 EOF */
+            return false;
+        } else if (current(lx) == '*') {
+            step(lx);
+            /* * 다음 / 인 경우 완결처리 */
+            if (match(lx, '/')) {
+                return true;
+            }
+        } else {
+            step(lx);
+        }
+    }
+    return true;
+}
+
+/* 한글자 이상의 문자 종류 식별 */
+static bool multiple_char_kind(char c, TokenKind *kind, Lexer *lx) {
+    switch (c) {
+        case '&':
+            step(lx);
+            if (match(lx, '&')) {
+                *kind = TOK_DOUBLE_AND;
+                return true;
+            }
+            return false;
+        case '|':
+            step(lx);
+            if (match(lx, '|')) {
+                *kind = TOK_DOUBLE_PIPE;
+                return true;
+            }
+            return false;
+        case '=':
+            step(lx);
+            *kind = match(lx, '=') ? TOK_EQUAL : TOK_ASSIGN;
+            return true;
+        case '!':
+            step(lx);
+            *kind = match(lx, '=') ? TOK_NOT_EQUAL : TOK_EXCLAMATION;
+            return true;
+        case '<':
+            step(lx);
+            *kind = match(lx, '=') ? TOK_LESS_EQUAL : TOK_LESS;
+            return true;
+        case '>':
+            step(lx);
+            *kind = match(lx, '=') ? TOK_BIGGER_EQUAL : TOK_BIGGER;
+            return true;
+        default:
+            return false;
+    }
+}
+
+/* 한글자 문자 종류 식별 */
 static bool single_char_kind(char c, TokenKind *kind) {
     switch (c) {
         case '(':
@@ -131,11 +255,11 @@ static bool single_char_kind(char c, TokenKind *kind) {
         case '*':
             *kind = TOK_ASTERISK;
             return true;
-        case '/':
-            *kind = TOK_SLASH;
-            return true;
         case '%':
             *kind = TOK_PERCENT;
+            return true;
+        case ',':
+            *kind = TOK_COMMA;
             return true;
         default:
             return false;
@@ -156,6 +280,21 @@ bool lex(StringSlice source, DynArray *tokens, Diag *diag) {
             /* 공백, 탭 등은 무시하고 넘김 */
             step(&lx);
             continue;
+        } else if (c == '/') {
+            /* / 연산자일시 식별. 또는 주석일시 넘김 */
+            step(&lx);
+            t.kind = TOK_SLASH;
+            if (match(&lx, '/')) {
+                skip_line_comment(&lx);
+                continue;
+            }
+            if (match(&lx, '*')) {
+                if (!skip_block_comment(&lx)) {
+                    diag_error(diag, STAGE_LEX, start, "주석 닫히지 않음");
+                    return false;
+                }
+                continue;
+            }
         } else if (is_digit(c)) {
             /* 숫자인 경우 식별자를 구성하는 문자를 끝날때까지 읽음. 숫자가 아닌 경우는 이후 판단. */
             while (!at_end(&lx) && is_ident_rest(current(&lx))) {
@@ -168,6 +307,8 @@ bool lex(StringSlice source, DynArray *tokens, Diag *diag) {
                 step(&lx);
             }
             t.kind = TOK_IDENT;
+        } else if (multiple_char_kind(c, &t.kind, &lx)) {
+            /* 한글자 이상의 문자열 식별 */
         } else if (single_char_kind(c, &t.kind)) {
             /* 공백, 숫자, 식별자가 아닌 경우 그 외 문자 식별 */
             step(&lx);
