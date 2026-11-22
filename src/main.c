@@ -5,6 +5,9 @@
      minic --tokens <input.mc>          렉서 결과를 찍고 끝낸다
      minic --ast <input.mc>             파서 결과를 찍고 끝낸다
 
+   단계 순서: lex -> parse -> typecheck -> codegen. --tokens는 lex 뒤에,
+   --ast는 parse 뒤에 끝나므로 타입 검사를 거치지 않는다.
+
    종료 코드: 성공 0, 입력 프로그램의 오류 1, 사용법·파일 오류 2. */
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,6 +20,7 @@
 #include "dynarray.h"
 #include "lexer.h"
 #include "parser.h"
+#include "typecheck.h"
 
 typedef enum { MODE_COMPILE, MODE_TOKENS, MODE_AST } Mode;
 
@@ -112,6 +116,9 @@ int main(int argc, char **argv) {
     if (mode == MODE_AST) {
         dump_ast(program, stdout);
         status = 0;
+        goto done;
+    }
+    if (!typecheck(program, &diag)) {
         goto done;
     }
 

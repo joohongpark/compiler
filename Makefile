@@ -18,8 +18,8 @@ TEST_ARENA_BIN := $(BUILD_DIR)/test-arena
 SANITIZED_TEST_ARENA_BIN := $(BUILD_DIR)/test-arena-sanitized
 
 # 컴파일러 본체. 새 모듈을 만들면 MINIC_SRCS와 MINIC_HDRS에 추가한다.
-MINIC_SRCS := src/main.c src/diag.c src/dump.c src/lexer.c src/parser.c src/codegen.c \
-	src/slice.c src/dynarray.c src/arena.c
+MINIC_SRCS := src/main.c src/diag.c src/dump.c src/lexer.c src/parser.c src/typecheck.c \
+	src/codegen.c src/slice.c src/dynarray.c src/arena.c
 MINIC_HDRS := $(wildcard src/*.h)
 MINIC_BIN := $(BUILD_DIR)/minic
 SANITIZED_MINIC_BIN := $(BUILD_DIR)/minic-sanitized

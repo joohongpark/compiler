@@ -10,6 +10,8 @@ static const char *stage_name(Stage stage) {
         return "lex";
     case STAGE_PARSE:
         return "parse";
+    case STAGE_TYPE:
+        return "type";
     }
     return "?";
 }

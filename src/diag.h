@@ -14,6 +14,7 @@ typedef struct {
 typedef enum {
     STAGE_LEX,
     STAGE_PARSE,
+    STAGE_TYPE,
 } Stage;
 
 typedef struct {

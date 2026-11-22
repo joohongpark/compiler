@@ -19,10 +19,10 @@
 | [1](01-return-2.md) | `int main() { return 2; }` | 완료 |
 | [2](02-unary.md) | `return -(+3);` | 완료 |
 | [3](03-arithmetic.md) | `return 1 - 2 - 3 * 4 % 5;` | 완료 |
-| [4](04-all-tokens.md) | 명세 3절의 모든 토큰 | 진행 중 |
-| 5 | `return 1 < 2 && !false;` | 예정 |
+| [4](04-all-tokens.md) | 명세 3절의 모든 토큰 | 완료 |
+| [5](05-conditions.md) | `if (1 < 2 && !false) return 7;` | 진행 중 |
 | 6 | `int x = 1; x = x + 1; return x;` | 예정 |
-| 7 | 중첩 블록과 `if`/`else` | 예정 |
+| 7 | 중첩 블록과 `else` | 예정 |
 | 8 | `while`로 합 구하기 | 예정 |
 | 9 | 재귀 피보나치, 상호 재귀 | 예정 |
 | 10 | `void` 함수, 반환이 빠진 함수 | 예정 |
