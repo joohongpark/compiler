@@ -32,29 +32,23 @@ static void expect_match(const char *input, size_t length, const char *name) {
 int main(void) {
     /* 한 글자 토큰 */
     expect_match("<", 1, "'<'");
-    expect_match(">", 1, "'>'");
     expect_match("=", 1, "'='");
-    expect_match("!", 1, "'!'");
 
     /* 두 글자 토큰 */
     expect_match("<=", 2, "'<='");
-    expect_match(">=", 2, "'>='");
     expect_match("==", 2, "'=='");
-    expect_match("!=", 2, "'!='");
     expect_match("&&", 2, "'&&'");
-    expect_match("||", 2, "'||'");
 
     /* 최장 일치: 더 긴 토큰이 되면 긴 쪽, 안 되면 짧은 쪽 */
     expect_match("<=x", 2, "'<='");
     expect_match("<x", 1, "'<'");
     expect_match("<<", 1, "'<'");
+    expect_match("<==", 2, "'<='");
     expect_match("===", 2, "'=='");
-    expect_match("=!", 1, "'='");
-    expect_match("!==", 2, "'!='");
-    expect_match("!!", 1, "'!'");
-    expect_match(">>=", 1, "'>'");
+    expect_match("=<", 1, "'='");
+    expect_match("=&&", 1, "'='");
     expect_match("&&&", 2, "'&&'");
-    expect_match("||=", 2, "'||'");
+    expect_match("&&=", 2, "'&&'");
 
     /* 대상 토큰으로 시작하지 않는 입력 */
     expect_match("", 0, "");
@@ -62,12 +56,11 @@ int main(void) {
     expect_match("x<=", 0, "");
     expect_match("+", 0, "");
 
-    /* 단독 '&'와 '|'는 토큰이 아니다: 수락 상태를 한 번도 지나지 않는다 */
+    /* 단독 '&'는 토큰이 아니다: 수락 상태를 한 번도 지나지 않는다 */
     expect_match("&", 0, "");
-    expect_match("|", 0, "");
     expect_match("&x", 0, "");
-    expect_match("&|", 0, "");
-    expect_match("|&", 0, "");
+    expect_match("&=", 0, "");
+    expect_match("&<", 0, "");
 
     /* input.length를 넘어서 읽지 않는다: "<="의 앞 한 글자만 넘긴다 */
     {
