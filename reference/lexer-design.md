@@ -370,5 +370,5 @@ Mini-C에서 `&`는 `&&`의 일부로만 나옵니다. 단독 `&`라는 토큰�
 ## 더 읽을거리
 
 - [Crafting Interpreters 4장 Scanning](https://craftinginterpreters.com/scanning.html): `peek`/`advance`/`match`로 렉서를 처음부터 끝까지 짜는 과정입니다. 1단원 렉서와 비교하며 읽기 좋습니다
-- 「정규 언어」([regular-languages.md](regular-languages.md)): 2--3절의 원칙을 DFA 위에서 정확히 정의하는 이론입니다
+- 「정규 언어」([regular-languages.md](regular-languages.md)): 2\~3절의 원칙을 DFA 위에서 정확히 정의하는 이론입니다
 - [Stanford CS143 Handout: Lexical Analysis](https://web.stanford.edu/class/archive/cs/cs143/cs143.1128/handouts/040%20Lexical%20Analysis.pdf): loop & switch와 오토마톤 기반 구현을 비교합니다
